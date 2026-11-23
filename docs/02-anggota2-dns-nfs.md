@@ -3,18 +3,18 @@
 **Nama:** ____________  **Buddy:** Anggota 3 (Web)
 **VM:** `srv1-infra` · 192.168.56.11 · **host: laptop kamu** · **Rubrik utama:** K2
 
-DNS adalah fondasi: semua anggota lain menunggu DNS untuk memakai nama `kelXX.lab`. **Targetkan DNS selesai di pekan 13.** Sebagai host, laptopmu harus online sesuai `docs/jadwal-host.md`, sebab srv1 mati berarti DNS dan NFS seluruh tim ikut mati.
+DNS adalah fondasi: semua anggota lain menunggu DNS untuk memakai nama `kel03.lab`. **Targetkan DNS selesai di pekan 13.** Sebagai host, laptopmu harus online sesuai `docs/jadwal-host.md`, sebab srv1 mati berarti DNS dan NFS seluruh tim ikut mati.
 
 ## Tujuan Akhir (hari presentasi)
 
-- `dig portal.kelXX.lab @192.168.56.11` menjawab benar; reverse lookup (`dig -x`) juga benar; node lain me-resolve nama lewat DNS yang didorong ZeroTier.
+- `dig portal.kel03.lab @192.168.56.11` menjawab benar; reverse lookup (`dig -x`) juga benar; node lain me-resolve nama lewat DNS yang didorong ZeroTier.
 - Hanya subnet lab yang boleh query/recursion.
 - NFSv4 aktif, share dibatasi hanya untuk srv2, ter-mount otomatis di srv2.
 - Demo: tulis ke share `rw` berhasil, tulis ke share `ro` ditolak.
 
 ```mermaid
 flowchart LR
-    C["Node lab<br/>srv2, srv3, laptop"] -- "DNS 53<br/>kelXX.lab" --> B["srv1 BIND9<br/>zona forward + reverse"]
+    C["Node lab<br/>srv2, srv3, laptop"] -- "DNS 53<br/>kel03.lab" --> B["srv1 BIND9<br/>zona forward + reverse"]
     B -- "nama lain" --> FW["Forwarder<br/>1.1.1.1 / 8.8.8.8 via NAT"]
     S2["srv2 NFS client"] -- "NFSv4 2049<br/>hanya IP .12" --> N["srv1 nfs-kernel-server<br/>/srv/nfs/materi ro<br/>/srv/nfs/tugas rw"]
 ```
@@ -26,7 +26,7 @@ flowchart LR
 - [ ] Buat VM `srv1-infra` dari ISO (NAT saja, jalur darurat `127.0.0.1:2222`) dan jalankan `bootstrap/` (panduan di dokumen A1). Minta A1 mengotorisasi node dan memberi IP `.11`.
 - [ ] Isi jadwal online laptopmu di `docs/jadwal-host.md`; atur laptop agar tidak sleep saat VM berjalan.
 - [ ] Instal dan konfigurasi BIND9, zona forward + reverse (lihat panduan).
-- [ ] Minta A1 mengaktifkan DNS di ZeroTier Central (`kelXX.lab` → `192.168.56.11`); verifikasi dari srv2/srv3/laptop.
+- [ ] Minta A1 mengaktifkan DNS di ZeroTier Central (`kel03.lab` → `192.168.56.11`); verifikasi dari srv2/srv3/laptop.
 - [ ] Umumkan DNS siap di chat; komit file ke `dns/`.
 
 ### Pekan 14
@@ -70,9 +70,9 @@ options {
 `/etc/bind/named.conf.local`:
 
 ```
-zone "kelXX.lab" {
+zone "kel03.lab" {
     type primary;
-    file "/etc/bind/zones/db.kelXX.lab";
+    file "/etc/bind/zones/db.kel03.lab";
 };
 zone "56.168.192.in-addr.arpa" {
     type primary;
@@ -80,14 +80,14 @@ zone "56.168.192.in-addr.arpa" {
 };
 ```
 
-`/etc/bind/zones/db.kelXX.lab`:
+`/etc/bind/zones/db.kel03.lab`:
 
 ```
 $TTL 3600
-@   IN SOA ns1.kelXX.lab. admin.kelXX.lab. (
+@   IN SOA ns1.kel03.lab. admin.kel03.lab. (
         2026112201 ; serial (YYYYMMDDnn, naikkan tiap edit!)
         3600 900 604800 300 )
-@       IN NS  ns1.kelXX.lab.
+@       IN NS  ns1.kel03.lab.
 ns1     IN A   192.168.56.11
 srv1    IN A   192.168.56.11
 file    IN A   192.168.56.11
@@ -105,29 +105,29 @@ grafana IN CNAME mon
 
 ```
 $TTL 3600
-@   IN SOA ns1.kelXX.lab. admin.kelXX.lab. ( 2026112201 3600 900 604800 300 )
-@   IN NS  ns1.kelXX.lab.
-11  IN PTR srv1.kelXX.lab.
-12  IN PTR srv2.kelXX.lab.
-13  IN PTR srv3.kelXX.lab.
+@   IN SOA ns1.kel03.lab. admin.kel03.lab. ( 2026112201 3600 900 604800 300 )
+@   IN NS  ns1.kel03.lab.
+11  IN PTR srv1.kel03.lab.
+12  IN PTR srv2.kel03.lab.
+13  IN PTR srv3.kel03.lab.
 ```
 
 Validasi dan jalankan:
 
 ```bash
 sudo named-checkconf
-sudo named-checkzone kelXX.lab /etc/bind/zones/db.kelXX.lab
+sudo named-checkzone kel03.lab /etc/bind/zones/db.kel03.lab
 sudo named-checkzone 56.168.192.in-addr.arpa /etc/bind/zones/db.192.168.56
 sudo systemctl restart named && sudo systemctl enable named
 sudo ss -lntup | grep ':53'
-dig @192.168.56.11 portal.kelXX.lab +short
+dig @192.168.56.11 portal.kel03.lab +short
 dig @192.168.56.11 -x 192.168.56.12 +short
 dig @192.168.56.11 example.com +short      # tes forwarder/rekursi
 ```
 
-Dari node lain (setelah `allowDNS=1`): `resolvectl status` harus menampilkan DNS `192.168.56.11` pada interface `zt…` dan `dig portal.kelXX.lab +short` (tanpa `@`) berhasil.
+Dari node lain (setelah `allowDNS=1`): `resolvectl status` harus menampilkan DNS `192.168.56.11` pada interface `zt…` dan `dig portal.kel03.lab +short` (tanpa `@`) berhasil.
 
-> **Fallback** jika DNS dorongan ZeroTier tidak bekerja di satu node: `sudo resolvectl dns <iface-zt> 192.168.56.11 && sudo resolvectl domain <iface-zt> kelXX.lab` (tidak permanen), atau tambah entri sementara di `/etc/hosts`. Laporkan ke A1.
+> **Fallback** jika DNS dorongan ZeroTier tidak bekerja di satu node: `sudo resolvectl dns <iface-zt> 192.168.56.11 && sudo resolvectl domain <iface-zt> kel03.lab` (tidak permanen), atau tambah entri sementara di `/etc/hosts`. Laporkan ke A1.
 
 ## Panduan Teknis — NFSv4
 
@@ -158,8 +158,8 @@ Di **srv2** (koordinasi dengan A3 lewat PR):
 sudo apt install -y nfs-common
 sudo mkdir -p /mnt/materi /mnt/tugas
 # /etc/fstab  (automount: baru mount saat diakses, jadi ZeroTier + DNS sudah siap)
-file.kelXX.lab:/srv/nfs/materi /mnt/materi nfs4 ro,_netdev,nofail,x-systemd.automount,x-systemd.mount-timeout=10 0 0
-file.kelXX.lab:/srv/nfs/tugas  /mnt/tugas  nfs4 rw,_netdev,nofail,x-systemd.automount,x-systemd.mount-timeout=10 0 0
+file.kel03.lab:/srv/nfs/materi /mnt/materi nfs4 ro,_netdev,nofail,x-systemd.automount,x-systemd.mount-timeout=10 0 0
+file.kel03.lab:/srv/nfs/tugas  /mnt/tugas  nfs4 rw,_netdev,nofail,x-systemd.automount,x-systemd.mount-timeout=10 0 0
 sudo systemctl daemon-reload && sudo mount -a
 mount | grep nfs ; nfsstat -m
 ```
@@ -194,7 +194,7 @@ Tes: `touch /mnt/tugas/tes.txt` (berhasil) vs `touch /mnt/materi/tes.txt` (ditol
 
 ## Jebakan Umum
 
-- Lupa titik di akhir nama (`ns1.kelXX.lab.`) di file zona → nama ditambah dua kali.
+- Lupa titik di akhir nama (`ns1.kel03.lab.`) di file zona → nama ditambah dua kali.
 - Edit zona tanpa menaikkan serial.
 - `listen-on` ke IP ZeroTier → BIND gagal mendengarkan karena interface belum ada saat boot.
 - Laptop host sleep → seluruh tim kehilangan DNS.

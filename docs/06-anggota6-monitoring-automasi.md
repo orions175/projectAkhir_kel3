@@ -94,7 +94,7 @@ scrape_configs:
       - targets: ['localhost:9090']
   - job_name: node
     static_configs:
-      - targets: ['srv1.kelXX.lab:9100','srv2.kelXX.lab:9100','srv3.kelXX.lab:9100']
+      - targets: ['srv1.kel03.lab:9100','srv2.kel03.lab:9100','srv3.kel03.lab:9100']
 ```
 
 > Target memakai nama DNS lewat ZeroTier. Jika DNS (srv1) mati, scrape ikut gagal. Itu perilaku yang wajar untuk dicatat; bila perlu, pakai IP `192.168.56.x` sebagai cadangan.
@@ -161,7 +161,7 @@ sudo apt update && sudo apt install -y grafana
 sudo systemctl enable --now grafana-server
 ```
 
-Ganti password admin saat login pertama (simpan di password manager). Datasource: `http://localhost:9090`. Bisa juga lewat file provisioning `/etc/grafana/provisioning/datasources/prometheus.yml` agar reproduksi mudah. Akses dari laptop anggota mana pun: `http://grafana.kelXX.lab:3000`.
+Ganti password admin saat login pertama (simpan di password manager). Datasource: `http://localhost:9090`. Bisa juga lewat file provisioning `/etc/grafana/provisioning/datasources/prometheus.yml` agar reproduksi mudah. Akses dari laptop anggota mana pun: `http://grafana.kel03.lab:3000`.
 
 ### Cara Memicu Alert (untuk uji dan demo)
 
@@ -204,11 +204,11 @@ ansible/
 
 ```ini
 [infra]
-srv1.kelXX.lab
+srv1.kel03.lab
 [app]
-srv2.kelXX.lab
+srv2.kel03.lab
 [ops]
-srv3.kelXX.lab
+srv3.kel03.lab
 [all:vars]
 ansible_user=adm-nama
 ansible_ssh_private_key_file=~/.ssh/id_ed25519

@@ -7,7 +7,7 @@ Di srv2 juga bekerja A4 (PostgreSQL, backup) dan A5 (hardening) sebagai tamu lew
 
 ## Tujuan Akhir (hari presentasi)
 
-- `https://portal.kelXX.lab` terbuka dari laptop anggota mana pun (lewat ZeroTier) dengan **gembok valid** (CA internal), `http://` otomatis redirect ke `https://`.
+- `https://portal.kel03.lab` terbuka dari laptop anggota mana pun (lewat ZeroTier) dengan **gembok valid** (CA internal), `http://` otomatis redirect ke `https://`.
 - Aplikasi portal berjalan **di Docker**, menampilkan data dari PostgreSQL (kerja sama A4), dan menautkan materi dari share NFS.
 - Tidak ada port aplikasi/DB yang terbuka ke jaringan selain 80/443.
 
@@ -18,9 +18,9 @@ sequenceDiagram
     participant A as Container portal 127.0.0.1:8000
     participant P as PostgreSQL 127.0.0.1:5432
     participant F as /mnt/materi (NFS dari srv1)
-    B->>N: http://portal.kelXX.lab
+    B->>N: http://portal.kel03.lab
     N-->>B: 301 ke https
-    B->>N: https://portal.kelXX.lab (TLS 1.2/1.3)
+    B->>N: https://portal.kel03.lab (TLS 1.2/1.3)
     N->>A: proxy_pass
     A->>P: query sebagai portal_app
     P-->>A: baris data
@@ -37,7 +37,7 @@ sequenceDiagram
 - [ ] Buat VM `srv2-app` dari ISO (NAT saja, jalur darurat `127.0.0.1:2222`) dan jalankan `bootstrap/` (panduan di dokumen A1). Minta A1 otorisasi node dan IP `.12`.
 - [ ] Isi jadwal online laptopmu di `docs/jadwal-host.md`; atur laptop agar tidak sleep.
 - [ ] Pelajari Docker dasar (image, container, compose, volume, network) di sandbox.
-- [ ] Instal Nginx; halaman statis tampil via `portal.kelXX.lab` (setelah DNS A2 siap).
+- [ ] Instal Nginx; halaman statis tampil via `portal.kel03.lab` (setelah DNS A2 siap).
 - [ ] Buat CA internal + sertifikat server (lihat panduan). **`ca.key` tidak masuk repo.**
 
 ### Pekan 14
@@ -65,17 +65,17 @@ sequenceDiagram
 mkdir -p ~/ca && cd ~/ca
 openssl genrsa -out ca.key 4096
 openssl req -x509 -new -key ca.key -sha256 -days 825 \
-  -subj "/CN=Kampus kelXX Internal CA" -out ca.crt
+  -subj "/CN=Kampus kel03 Internal CA" -out ca.crt
 
 openssl req -new -newkey rsa:2048 -nodes -keyout portal.key -out portal.csr \
-  -subj "/CN=portal.kelXX.lab"
-printf "subjectAltName=DNS:portal.kelXX.lab,DNS:www.kelXX.lab\n" > san.ext
+  -subj "/CN=portal.kel03.lab"
+printf "subjectAltName=DNS:portal.kel03.lab,DNS:www.kel03.lab\n" > san.ext
 openssl x509 -req -in portal.csr -CA ca.crt -CAkey ca.key -CAcreateserial \
   -out portal.crt -days 365 -sha256 -extfile san.ext
 
-sudo mkdir -p /etc/ssl/kelXX
-sudo install -m 600 portal.key /etc/ssl/kelXX/portal.key
-sudo install -m 644 portal.crt /etc/ssl/kelXX/portal.crt
+sudo mkdir -p /etc/ssl/kel03
+sudo install -m 600 portal.key /etc/ssl/kel03/portal.key
+sudo install -m 644 portal.crt /etc/ssl/kel03/portal.crt
 ```
 
 Simpan `ca.key` di password manager/penyimpanan aman, bukan di repo. `ca.crt` (sertifikat publik) boleh dibagikan; **tiap anggota** mengimpornya ke trust store laptop masing-masing agar gembok valid. Tanpa itu browser memberi peringatan; untuk `curl` pakai `--cacert ca.crt`.
@@ -91,17 +91,17 @@ sudo apt install -y nginx
 ```nginx
 server {
     listen 80;
-    server_name portal.kelXX.lab www.kelXX.lab;
-    return 301 https://portal.kelXX.lab$request_uri;
+    server_name portal.kel03.lab www.kel03.lab;
+    return 301 https://portal.kel03.lab$request_uri;
 }
 
 server {
     listen 443 ssl;
     http2 on;
-    server_name portal.kelXX.lab;
+    server_name portal.kel03.lab;
 
-    ssl_certificate     /etc/ssl/kelXX/portal.crt;
-    ssl_certificate_key /etc/ssl/kelXX/portal.key;
+    ssl_certificate     /etc/ssl/kel03/portal.crt;
+    ssl_certificate_key /etc/ssl/kel03/portal.key;
     ssl_protocols TLSv1.2 TLSv1.3;
 
     server_tokens off;
@@ -125,9 +125,9 @@ server {
 
 ```bash
 sudo nginx -t && sudo systemctl reload nginx && sudo systemctl enable nginx
-curl -I http://portal.kelXX.lab                           # 301
-curl --cacert ca.crt -I https://portal.kelXX.lab          # 200
-openssl s_client -connect portal.kelXX.lab:443 -tls1_1    # harus gagal
+curl -I http://portal.kel03.lab                           # 301
+curl --cacert ca.crt -I https://portal.kel03.lab          # 200
+openssl s_client -connect portal.kel03.lab:443 -tls1_1    # harus gagal
 ```
 
 ### 3. Docker dan Aplikasi
@@ -191,7 +191,7 @@ def rows():
 @app.route("/")
 def index():
     items = "".join(f"<li>{n} — {m}</li>" for n, m in rows())
-    return f"<h1>Portal Akademik kelXX</h1><ul>{items}</ul><a href='/materi/'>Materi kuliah</a>"
+    return f"<h1>Portal Akademik kel03</h1><ul>{items}</ul><a href='/materi/'>Materi kuliah</a>"
 ```
 
 ```bash
@@ -214,7 +214,7 @@ Di sandbox lokalmu, jalankan PostgreSQL dan NFS tiruan agar kamu tidak bergantun
 | ◄ A2 | DNS aktif; share NFS (`/mnt/materi`) |
 | ◄ A4 | DB `portal`, user `portal_app`, skema + data contoh (kredensial lewat password manager) |
 | ➜ semua | `ca.crt` + cara impor |
-| ➜ A4 | Path backup: `/etc/nginx`, `/etc/ssl/kelXX` (tanpa `ca.key`), `web/` |
+| ➜ A4 | Path backup: `/etc/nginx`, `/etc/ssl/kel03` (tanpa `ca.key`), `web/` |
 | ➜ A5 | Port 80/443 dari subnet; app & DB hanya localhost |
 | ➜ A6 | Unit/proses yang perlu dipantau (nginx, docker) |
 

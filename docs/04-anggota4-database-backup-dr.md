@@ -101,16 +101,16 @@ Bukti least privilege: `psql -h 127.0.0.1 -U portal_app portal -c "DROP TABLE ma
 ```
 # /etc/proyek-backup.conf  (contoh srv2)
 HOST_TAG=srv2
-PATHS="/etc/nginx /etc/ssl/kelXX /opt/portal"
+PATHS="/etc/nginx /etc/ssl/kel03 /opt/portal"
 PRE_HOOK="pg"            # srv2: dump PostgreSQL; srv1/srv3: kosong
-REMOTE="backup@backup.kelXX.lab:/srv/backup/${HOST_TAG}/"
+REMOTE="backup@backup.kel03.lab:/srv/backup/${HOST_TAG}/"
 KEEP_DAYS=14
 ```
 
 | Host | Yang dibackup |
 |---|---|
 | srv1 | `/etc/bind`, `/etc/exports`, `/srv/nfs` |
-| srv2 | dump DB `portal`, `/etc/nginx`, `/etc/ssl/kelXX`, `web/` (salin `.env` hanya dalam arsip terenkripsi, bukan di repo) |
+| srv2 | dump DB `portal`, `/etc/nginx`, `/etc/ssl/kel03`, `web/` (salin `.env` hanya dalam arsip terenkripsi, bukan di repo) |
 | srv3 | `/etc/prometheus`, `/etc/alertmanager`, `/etc/grafana`, ekspor dashboard |
 
 `/usr/local/sbin/backup.sh`:
@@ -181,7 +181,7 @@ command="rrsync -ro /srv/backup",restrict ssh-ed25519 AAAA... a4-laptop-pull
 Lalu tarik dari laptopmu (Linux/macOS/WSL) dan jadwalkan lewat cron/Task Scheduler:
 
 ```bash
-rsync -a -e "ssh -i ~/.ssh/a4_pull_ed25519" backup@backup.kelXX.lab:/ ~/backup-kelXX/
+rsync -a -e "ssh -i ~/.ssh/a4_pull_ed25519" backup@backup.kel03.lab:/ ~/backup-kel03/
 ```
 
 Alternatif: kirim ke cloud storage dengan `rclone` (remote terenkripsi `crypt`). Pilih satu dan dokumentasikan.
@@ -236,7 +236,7 @@ Skenario DR drill (catat jam mulai/selesai di `dr-plan.md`):
 ## Bukti untuk Demo & Dokumentasi
 
 - `\du` / `\dp` + percobaan `DROP TABLE` oleh `portal_app` yang ditolak.
-- `systemctl list-timers`, isi `/srv/backup/*` di srv3, isi `~/backup-kelXX/` di laptopmu, checksum cocok.
+- `systemctl list-timers`, isi `/srv/backup/*` di srv3, isi `~/backup-kel03/` di laptopmu, checksum cocok.
 - Restore live; angka RTO terukur; `dr-plan.md` dengan log drill.
 
 ## Pertanyaan yang Mungkin Muncul

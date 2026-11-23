@@ -76,7 +76,7 @@ sudo systemctl stop rollback-ssh.timer rollback-ufw.timer
 
 ```bash
 # di laptop masing-masing anggota
-ssh-keygen -t ed25519 -C "nama@kelXX"
+ssh-keygen -t ed25519 -C "nama@kel03"
 # kunci publik masuk repo (keys/nama.pub) → 20-users.sh memasangnya di VM
 ```
 
@@ -98,7 +98,7 @@ ClientAliveCountMax 2
 ```bash
 sudo sshd -t && sudo systemctl reload ssh
 sudo sshd -T | grep -Ei 'passwordauthentication|permitrootlogin|allowgroups'
-ssh -o PubkeyAuthentication=no adm-nama@srv2.kelXX.lab    # harus ditolak
+ssh -o PubkeyAuthentication=no adm-nama@srv2.kel03.lab    # harus ditolak
 ```
 
 > Jangan memakai `ListenAddress` ke IP ZeroTier: interface `zt…` baru muncul setelah boot sehingga SSH bisa gagal start.
@@ -154,7 +154,7 @@ sudo fail2ban-client status sshd
 **Demo pembuktian** (dari laptop anggota lain milik kelompok, via ZeroTier):
 
 ```bash
-for i in 1 2 3 4; do ssh -o PubkeyAuthentication=no salah@srv2.kelXX.lab; done
+for i in 1 2 3 4; do ssh -o PubkeyAuthentication=no salah@srv2.kel03.lab; done
 sudo fail2ban-client status sshd      # Banned IP list berisi IP ZeroTier penyerang
 sudo fail2ban-client set sshd unbanip <IP>
 ```

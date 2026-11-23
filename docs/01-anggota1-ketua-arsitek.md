@@ -7,7 +7,7 @@ Baca dulu `00-grand-design.md`. Kamu pemilik dokumen itu. Karena tim bekerja ter
 
 ## Tujuan Akhir (hari presentasi)
 
-- Jaringan ZeroTier `kelXX-lab` berisi 9 node yang semuanya diotorisasi dan ber-IP sesuai tabel.
+- Jaringan ZeroTier `kel03-lab` berisi 9 node yang semuanya diotorisasi dan ber-IP sesuai tabel.
 - Repo Git rapi dengan skrip `bootstrap/` yang membuat VM baru siap pakai dalam beberapa menit.
 - Diagram Mermaid final, inventaris lengkap, laporan teknis terintegrasi.
 - Tim berlatih demo minimal 2× sesuai mode demo yang disepakati.
@@ -16,9 +16,9 @@ Baca dulu `00-grand-design.md`. Kamu pemilik dokumen itu. Karena tim bekerja ter
 
 ### Pekan 13 — Fondasi (semua anggota menunggu ini!)
 
-- [ ] Daftar akun ZeroTier Central (kamu satu-satunya admin). Buat jaringan `kelXX-lab` **Private** dengan pengaturan dari grand design §4.1.
+- [ ] Daftar akun ZeroTier Central (kamu satu-satunya admin). Buat jaringan `kel03-lab` **Private** dengan pengaturan dari grand design §4.1.
 - [ ] Verifikasi instal ZeroTier di Ubuntu 26.04 pada VM sandbox milikmu. Catat hasil dan fallback.
-- [ ] Buat repo Git privat `proyek-kelXX` dengan struktur dan `.gitignore` dari grand design §9; undang semua anggota.
+- [ ] Buat repo Git privat `proyek-kel03` dengan struktur dan `.gitignore` dari grand design §9; undang semua anggota.
 - [ ] Tulis skrip `bootstrap/00-base.sh`, `10-zerotier.sh`, `20-users.sh` (kerangka di bawah) dan uji di sandbox.
 - [ ] Kumpulkan kunci publik SSH semua anggota ke `keys/<nama>.pub` (lewat PR atau chat).
 - [ ] Bagikan Network ID lewat chat (bukan di repo publik); otorisasi node masuk dan beri nama + IP statis.
@@ -53,16 +53,16 @@ flowchart LR
     A["Anggota menjalankan<br/>10-zerotier.sh NETWORK_ID"] --> B["Node muncul di<br/>ZeroTier Central"]
     B --> C["A1: centang Auth,<br/>beri nama + IP statis"]
     C --> D["allowDNS=1<br/>DNS lab otomatis"]
-    D --> E["Tes: ping dan dig<br/>srv1.kelXX.lab"]
+    D --> E["Tes: ping dan dig<br/>srv1.kel03.lab"]
     E -- "gagal" --> F["Cek: peers DIRECT atau RELAY,<br/>rentang IP bentrok, resolvectl status"]
     F --> E
 ```
 
 ### Setup ZeroTier Central (ringkas)
 
-1. Buat jaringan → nama `kelXX-lab`, **Access Control: Private**.
+1. Buat jaringan → nama `kel03-lab`, **Access Control: Private**.
 2. Managed Routes: hanya `192.168.56.0/24` (LAN). Nonaktifkan rentang auto-assign bawaan atau batasi ke `.200–.254`.
-3. DNS: *Search Domain* `kelXX.lab`, *Server* `192.168.56.11` (aktif setelah A2 menyalakan BIND9).
+3. DNS: *Search Domain* `kel03.lab`, *Server* `192.168.56.11` (aktif setelah A2 menyalakan BIND9).
 4. Untuk tiap node yang muncul di *Members*: centang **Auth**, isi nama (`srv1-infra`, `laptop-a2`, …) dan IP manual sesuai grand design §4.2.
 5. Pastikan jumlah node ≤ batas paket (rencana 9 dari 10).
 
@@ -120,7 +120,7 @@ done
 2. **Adapter 1 = NAT saja** (tidak ada Host-Only). Disk dinamis sesuai grand design §5.
 3. Installer: minimal install, centang **OpenSSH server**, buat user awal.
 4. Tambah jalur darurat: `VBoxManage modifyvm "<nama-vm>" --natpf1 "ssh-lifeline,tcp,127.0.0.1,2222,,22"`.
-5. Di VM: `git clone` repo (atau salin folder `bootstrap/` lewat `scp -P 2222 -r bootstrap adm@127.0.0.1:~`), lalu jalankan `00-base.sh` → `10-zerotier.sh <NETWORK_ID>` → `20-users.sh`. Setelah A1 mengotorisasi node, anggota lain bisa SSH lewat nama `.kelXX.lab`.
+5. Di VM: `git clone` repo (atau salin folder `bootstrap/` lewat `scp -P 2222 -r bootstrap adm@127.0.0.1:~`), lalu jalankan `00-base.sh` → `10-zerotier.sh <NETWORK_ID>` → `20-users.sh`. Setelah A1 mengotorisasi node, anggota lain bisa SSH lewat nama `.kel03.lab`.
 6. Set hostname: `sudo hostnamectl set-hostname srv1-infra` (sesuaikan).
 
 > Jika perlu clone VM (mis. membuat sandbox dari VM yang sudah berjalan): reset `machine-id`, host key SSH, dan **hapus `/var/lib/zerotier-one/identity.*`** sebelum clone.

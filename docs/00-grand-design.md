@@ -1,10 +1,9 @@
 # Grand Design — Proyek Akhir Administrasi Server (v2: ZeroTier, kerja terdistribusi)
 
 **Skenario:** Infrastruktur TI Kampus / Sekolah Kecil — portal akademik mini + berbagi materi kuliah
-**Kelompok:** kelXX (6 anggota) · **Platform:** VirtualBox · Ubuntu Server 26.04 LTS · **Jaringan lab:** ZeroTier · **Domain:** `kelXX.lab`
+**Kelompok:** kel03 (6 anggota) · **Platform:** VirtualBox · Ubuntu Server 26.04 LTS · **Jaringan lab:** ZeroTier · **Domain:** `kel03.lab`
 
-> Ganti semua `kelXX` dengan nomor kelompok asli, misalnya:
-> `grep -rl kelXX . | xargs sed -i 's/kelXX/kel07/g'`
+> Nomor kelompok: **kel03** (domain `kel03.lab`).
 
 **Apa yang berubah dari v1:** anggota jarang bertemu dan bekerja sendiri-sendiri, jadi:
 
@@ -30,9 +29,9 @@ Pengguna: dosen/guru (mengunggah materi), mahasiswa/siswa (mengakses portal & ma
 | Aspek | Pilihan | Alasan singkat |
 |---|---|---|
 | Platform | VirtualBox, **3 VM** di 3 laptop berbeda | Beban RAM per laptop ringan; tetap memenuhi 4 layanan |
-| Jaringan lab | **ZeroTier** (private network) | Tanpa perlu bertemu/satu LAN; nama & alamat tetap seperti LK (`kelXX.lab`, `192.168.56.x`) |
+| Jaringan lab | **ZeroTier** (private network) | Tanpa perlu bertemu/satu LAN; nama & alamat tetap seperti LK (`kel03.lab`, `192.168.56.x`) |
 | OS | Ubuntu Server 26.04 LTS | Pilihan kelompok (**slide menyebut 24.04 / Debian 12, konfirmasi dosen**) |
-| Layanan 1 | DNS — BIND9 | Wajib; zona `kelXX.lab` + reverse zone |
+| Layanan 1 | DNS — BIND9 | Wajib; zona `kel03.lab` + reverse zone |
 | Layanan 2 | Web — Nginx + HTTPS | Wajib; CA internal (Let's Encrypt tidak bisa untuk `.lab`) |
 | Layanan 3 | Database — PostgreSQL | Wajib; user privilege minimal, hanya localhost |
 | Layanan 4 | File sharing — **NFSv4** | Pilihan kelompok; akses dibatasi per host |
@@ -47,7 +46,7 @@ Pengguna: dosen/guru (mengunggah materi), mahasiswa/siswa (mengakses portal & ma
 
 ```mermaid
 flowchart TB
-    subgraph ZT["ZeroTier private network kelXX-lab · 192.168.56.0/24"]
+    subgraph ZT["ZeroTier private network kel03-lab · 192.168.56.0/24"]
         direction TB
         subgraph HOST1["Laptop A2 · host srv1"]
             S1["srv1-infra · .11<br/>BIND9 · NFSv4 server<br/>node_exporter"]
@@ -101,9 +100,9 @@ sequenceDiagram
     participant A as Docker portal 127.0.0.1:8000
     participant P as PostgreSQL localhost
     participant F as srv1 NFS
-    U->>D: Resolve portal.kelXX.lab
+    U->>D: Resolve portal.kel03.lab
     D-->>U: 192.168.56.12
-    U->>N: HTTPS portal.kelXX.lab
+    U->>N: HTTPS portal.kel03.lab
     N->>A: proxy_pass
     A->>P: SELECT (user portal_app)
     P-->>A: data mahasiswa
@@ -120,11 +119,11 @@ sequenceDiagram
 
 | Pengaturan | Nilai |
 |---|---|
-| Nama jaringan | `kelXX-lab` |
+| Nama jaringan | `kel03-lab` |
 | Access Control | **Private** (setiap node harus diotorisasi A1) |
 | Managed route | `192.168.56.0/24` (LAN). Sama dengan skema LK |
 | IP | Atur **manual per node** (tabel di bawah); nonaktifkan auto-assign atau batasi pool ke `.200–.254` |
-| DNS (Central) | Search domain `kelXX.lab`, server `192.168.56.11` |
+| DNS (Central) | Search domain `kel03.lab`, server `192.168.56.11` |
 | Di tiap node | `sudo zerotier-cli set <NETWORK_ID> allowDNS=1` (Windows/macOS: centang *Allow DNS*) |
 
 Network ID dibagikan lewat chat kelompok, bukan di repo publik. Nama menu di ZeroTier Central bisa berubah; yang penting nilai di atas.
@@ -176,7 +175,7 @@ Port 2222 hanya terikat ke `127.0.0.1` laptop host, jadi tidak terbuka ke jaring
 
 Jaringan di dalam VM: NIC NAT memakai DHCP (internet). Alamat lab datang dari ZeroTier (`192.168.56.x` sesuai tabel §4.2), bukan dari netplan.
 
-## 6. Rencana Rekaman DNS (zona `kelXX.lab`)
+## 6. Rencana Rekaman DNS (zona `kel03.lab`)
 
 | Nama | Tipe | Nilai |
 |---|---|---|
@@ -214,11 +213,11 @@ Pemilik aturan akhir: **Anggota 5**. Anggota lain wajib melaporkan setiap port b
 
 ```
 Host srv1
-  HostName srv1.kelXX.lab
+  HostName srv1.kel03.lab
 Host srv2
-  HostName srv2.kelXX.lab
+  HostName srv2.kel03.lab
 Host srv3
-  HostName srv3.kelXX.lab
+  HostName srv3.kel03.lab
 Host srv1 srv2 srv3
   User adm-nama
   IdentityFile ~/.ssh/id_ed25519
@@ -227,7 +226,7 @@ Host srv1 srv2 srv3
 ## 9. Struktur Repositori Git (privat)
 
 ```
-proyek-kelXX/
+proyek-kel03/
 ├── README.md              # ringkasan + cara baca repo
 ├── .gitignore             # *.key, .env, *.pem, vault-pass, *.dump, *.tgz
 ├── bootstrap/             # skrip menyiapkan VM baru (A1)
@@ -310,7 +309,7 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-    P13["Pekan 13<br/>ZeroTier, VM dasar, DNS<br/>repo + bootstrap"] --> G1{{"G1: semua node saling ping<br/>nama kelXX.lab ter-resolve"}}
+    P13["Pekan 13<br/>ZeroTier, VM dasar, DNS<br/>repo + bootstrap"] --> G1{{"G1: semua node saling ping<br/>nama kel03.lab ter-resolve"}}
     G1 --> P14["Pekan 14<br/>Web HTTPS ke DB, NFS<br/>hardening, backup pertama"]
     P14 --> G2{{"G2: 4 layanan terintegrasi<br/>backup pertama sukses"}}
     G2 --> P15["Pekan 15<br/>Monitoring, alert, DR drill<br/>Ansible, dokumentasi, latihan"]
@@ -348,7 +347,7 @@ Urutan demo 15 menit (dalam mode apa pun):
 |---|---|---|
 | 0:00–1:30 | A1 | Skenario, arsitektur, alasan rancangan (termasuk ZeroTier) |
 | 1:30–3:30 | A2 | `dig` forward/reverse; mount NFS; tulis ke share rw, gagal di share ro |
-| 3:30–5:30 | A3 | `https://portal.kelXX.lab` (gembok valid), redirect 80→443, data dari DB |
+| 3:30–5:30 | A3 | `https://portal.kel03.lab` (gembok valid), redirect 80→443, data dari DB |
 | 5:30–8:00 | A4 | User DB privilege minimal; hapus data → **restore live** dari backup; RTO/RPO |
 | 8:00–10:30 | A5 | Serangan SSH gagal → `fail2ban-client status sshd` menunjukkan IP terblokir; `ufw status`; nmap |
 | 10:30–13:30 | A6 | Dashboard Grafana; matikan exporter/isi CPU → **alert muncul**; `ansible-playbook` (`changed=0`) |
@@ -373,7 +372,8 @@ Urutan demo 15 menit (dalam mode apa pun):
 
 - [ ] Konfirmasi dosen: Ubuntu **26.04** diperbolehkan (slide: 24.04 / Debian 12).
 - [ ] Konfirmasi dosen: format presentasi (daring/tatap muka) dan apakah VM boleh tersebar di beberapa laptop.
-- [ ] Nomor kelompok (`kelXX`) dan nama 6 anggota pada tabel peran.
+- [x] Nomor kelompok: kel03.
+- [ ] Nama 6 anggota pada tabel peran.
 - [ ] Verifikasi instal ZeroTier di Ubuntu 26.04 (A1, pekan 13).
 - [ ] Jadwal ketersediaan host (`docs/jadwal-host.md`).
 - [ ] Nilai RTO/RPO final (usulan: RPO 24 jam, RTO 60 menit; RTO mencakup re-join ZeroTier).
