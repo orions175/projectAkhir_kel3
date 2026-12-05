@@ -1,0 +1,15 @@
+=== DATE ===
+Sat Dec  5 02:12:17 PM UTC 2026
+=== SSH EFFECTIVE CONFIG ===
+logingracetime 30
+maxauthtries 3
+permitrootlogin no
+pubkeyauthentication yes
+passwordauthentication no
+allowgroups sshusers
+=== SSH SERVICE ===
+active
+=== ROLLBACK TIMER ===
+inactive
+=== SSH GROUP ===
+sshusers:x:1001:diimaasz
