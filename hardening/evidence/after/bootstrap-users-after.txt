@@ -1,0 +1,58 @@
+=== BOOTSTRAP USER INTEGRATION TEST ===
+=== DATE ===
+Sat Dec  5 03:41:24 PM UTC 2026
+=== TESTED ADMINISTRATOR ===
+uid=1000(diimaasz) gid=1000(diimaasz) groups=1000(diimaasz),4(adm),24(cdrom),27(sudo),30(dip),46(plugdev),100(users),101(lxd),1001(sshusers)
+=== SUDO PRIVILEGES ===
+User diimaasz may run the following commands on diimaasz:
+    (ALL : ALL) ALL
+=== SSH GROUP ===
+sshusers:x:1001:diimaasz,adm-alva,adm-dimas,adm-erlan,adm-mufid,adm-paksi,adm-rio
+=== ADMIN ACCOUNT STATUS ===
+========== adm-alva ==========
+Account: AVAILABLE
+Groups:
+adm-alva sudo sshusers
+Password status:
+L
+Authorized key file: AVAILABLE
+========== adm-dimas ==========
+Account: AVAILABLE
+Groups:
+adm-dimas sudo sshusers
+Password status:
+P
+Authorized key file: AVAILABLE
+========== adm-erlan ==========
+Account: AVAILABLE
+Groups:
+adm-erlan sudo sshusers
+Password status:
+L
+Authorized key file: AVAILABLE
+========== adm-mufid ==========
+Account: AVAILABLE
+Groups:
+adm-mufid sudo sshusers
+Password status:
+L
+Authorized key file: AVAILABLE
+========== adm-paksi ==========
+Account: AVAILABLE
+Groups:
+adm-paksi sudo sshusers
+Password status:
+P
+Authorized key file: AVAILABLE
+========== adm-rio ==========
+Account: AVAILABLE
+Groups:
+adm-rio sudo sshusers
+Password status:
+L
+Authorized key file: AVAILABLE
+=== SSH EFFECTIVE CONFIGURATION ===
+permitrootlogin no
+pubkeyauthentication yes
+passwordauthentication no
+allowgroups sshusers
