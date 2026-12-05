@@ -1,0 +1,35 @@
+=== DATE ===
+Sat Dec  5 01:39:33 PM UTC 2026
+=== OS ===
+PRETTY_NAME="Ubuntu 26.04.1 LTS"
+NAME="Ubuntu"
+VERSION_ID="26.04"
+VERSION="26.04.1 LTS (Resolute Raccoon)"
+VERSION_CODENAME=resolute
+ID=ubuntu
+ID_LIKE=debian
+HOME_URL="https://www.ubuntu.com/"
+SUPPORT_URL="https://help.ubuntu.com/"
+BUG_REPORT_URL="https://bugs.launchpad.net/ubuntu/"
+PRIVACY_POLICY_URL="https://www.ubuntu.com/legal/terms-and-policies/privacy-policy"
+UBUNTU_CODENAME=resolute
+LOGO=ubuntu-logo
+=== KERNEL ===
+7.0.0-44-generic
+=== LISTENING PORTS ===
+Netid State  Recv-Q Send-Q    Local Address:Port Peer Address:PortProcess                                                
+udp   UNCONN 0      0             127.0.0.1:323       0.0.0.0:*    users:(("chronyd",pid=1028,fd=4))                     
+udp   UNCONN 0      0            127.0.0.54:53        0.0.0.0:*    users:(("systemd-resolve",pid=564,fd=18))             
+udp   UNCONN 0      0         127.0.0.53%lo:53        0.0.0.0:*    users:(("systemd-resolve",pid=564,fd=16))             
+udp   UNCONN 0      0      10.0.2.15%enp0s3:68        0.0.0.0:*    users:(("systemd-network",pid=781,fd=30))             
+udp   UNCONN 0      0                 [::1]:323          [::]:*    users:(("chronyd",pid=1028,fd=5))                     
+tcp   LISTEN 0      4096         127.0.0.54:53        0.0.0.0:*    users:(("systemd-resolve",pid=564,fd=19))             
+tcp   LISTEN 0      4096      127.0.0.53%lo:53        0.0.0.0:*    users:(("systemd-resolve",pid=564,fd=17))             
+tcp   LISTEN 0      4096            0.0.0.0:22        0.0.0.0:*    users:(("sshd",pid=994,fd=3),("systemd",pid=1,fd=104))
+tcp   LISTEN 0      4096               [::]:22           [::]:*    users:(("sshd",pid=994,fd=4),("systemd",pid=1,fd=105))
+=== SSH CONFIGURATION ===
+permitrootlogin prohibit-password
+pubkeyauthentication yes
+passwordauthentication yes
+=== FIREWALL ===
+Status: inactive
