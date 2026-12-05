@@ -1,0 +1,37 @@
+=== DATE ===
+Sat Dec  5 02:37:17 PM UTC 2026
+=== SYSCTL CONFIGURATION ===
+# Managed by projectAkhir_kel03
+
+net.ipv4.conf.all.rp_filter = 1
+net.ipv4.conf.all.accept_redirects = 0
+net.ipv4.conf.all.send_redirects = 0
+net.ipv4.tcp_syncookies = 1
+net.ipv4.icmp_echo_ignore_broadcasts = 1
+kernel.randomize_va_space = 2
+=== EFFECTIVE SYSCTL VALUES ===
+net.ipv4.conf.all.rp_filter = 1
+net.ipv4.conf.all.accept_redirects = 0
+net.ipv4.conf.all.send_redirects = 0
+net.ipv4.tcp_syncookies = 1
+net.ipv4.icmp_echo_ignore_broadcasts = 1
+kernel.randomize_va_space = 2
+=== IP FORWARDING ===
+net.ipv4.ip_forward = 0
+=== FIREWALL ===
+Status: active
+Logging: on (low)
+Default: deny (incoming), allow (outgoing), disabled (routed)
+New profiles: skip
+
+To                         Action      From
+--                         ------      ----
+22/tcp                     ALLOW IN    192.168.56.0/24            # SSH via ZeroTier
+22/tcp                     ALLOW IN    10.0.2.2                   # Emergency SSH from VirtualBox NAT
+
+=== FAIL2BAN ===
+active
+=== SSH ===
+active
+=== ROLLBACK TIMER ===
+inactive
