@@ -1,0 +1,25 @@
+=== DATE ===
+Sat Dec  5 02:22:31 PM UTC 2026
+=== UFW STATUS ===
+Status: active
+Logging: on (low)
+Default: deny (incoming), allow (outgoing), disabled (routed)
+New profiles: skip
+
+To                         Action      From
+--                         ------      ----
+22/tcp                     ALLOW IN    192.168.56.0/24            # SSH via ZeroTier
+22/tcp                     ALLOW IN    10.0.2.2                   # Emergency SSH from VirtualBox NAT
+
+=== UFW NUMBERED RULES ===
+Status: active
+
+     To                         Action      From
+     --                         ------      ----
+[ 1] 22/tcp                     ALLOW IN    192.168.56.0/24            # SSH via ZeroTier
+[ 2] 22/tcp                     ALLOW IN    10.0.2.2                   # Emergency SSH from VirtualBox NAT
+
+=== ROLLBACK TIMER ===
+inactive
+=== SSH SERVICE ===
+active
