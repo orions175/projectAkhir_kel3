@@ -1,0 +1,31 @@
+=== DATE ===
+Sat Dec  5 02:45:21 PM UTC 2026
+=== PACKAGE STATUS ===
+install ok installed 2.12ubuntu9
+=== CUSTOM CONFIGURATION ===
+// Managed by projectAkhir_kel03
+
+APT::Periodic::Update-Package-Lists "1";
+APT::Periodic::Unattended-Upgrade "1";
+
+Unattended-Upgrade::Automatic-Reboot "false";
+=== EFFECTIVE APT CONFIGURATION ===
+APT::Periodic::Update-Package-Lists "1";
+APT::Periodic::Unattended-Upgrade "1";
+Unattended-Upgrade::Automatic-Reboot "false";
+=== ALLOWED UPDATE ORIGINS ===
+6:Unattended-Upgrade::Allowed-Origins {
+94://Unattended-Upgrade::Automatic-Reboot "false";
+97:// when Unattended-Upgrade::Automatic-Reboot is set to true
+98://Unattended-Upgrade::Automatic-Reboot-WithUsers "true";
+103://Unattended-Upgrade::Automatic-Reboot-Time "02:00";
+=== APT TIMERS ===
+enabled
+active
+enabled
+active
+=== DRY RUN RESULT ===
+/usr/bin/dpkg --status-fd 10 --no-triggers --unpack --auto-deconfigure /var/cache/apt/archives/libperl5.40_5.40.1-7ubuntu0.5_amd64.deb /var/cache/apt/archives/perl_5.40.1-7ubuntu0.5_amd64.deb /var/cache/apt/archives/perl-base_5.40.1-7ubuntu0.5_amd64.deb 
+/usr/bin/dpkg --status-fd 10 --no-triggers --configure perl-base:amd64 
+/usr/bin/dpkg --status-fd 10 --no-triggers --unpack --auto-deconfigure /var/cache/apt/archives/perl-modules-5.40_5.40.1-7ubuntu0.5_all.deb 
+/usr/bin/dpkg --status-fd 10 --configure --pending 
