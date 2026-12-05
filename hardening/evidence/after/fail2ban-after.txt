@@ -1,0 +1,43 @@
+=== DATE ===
+Sat Dec  5 02:29:31 PM UTC 2026
+=== FAIL2BAN SERVICE ===
+active
+=== FAIL2BAN STATUS ===
+Status
+|- Number of jail:	1
+`- Jail list:	sshd
+=== SSH JAIL STATUS ===
+Status for the jail: sshd
+|- Filter
+|  |- Currently failed:	0
+|  |- Total failed:	0
+|  `- Journal matches:	_SYSTEMD_UNIT=ssh.service + _COMM=sshd
+`- Actions
+   |- Currently banned:	0
+   |- Total banned:	0
+   `- Banned IP list:	
+=== CONFIGURATION ===
+# Managed by projectAkhir_kel3
+
+[DEFAULT]
+backend = systemd
+bantime = 10m
+findtime = 10m
+maxretry = 3
+ignoreip = 127.0.0.1/8 10.0.2.2
+banaction = ufw
+
+[sshd]
+enabled = true
+mode = aggressive
+=== UFW STATUS ===
+Status: active
+Logging: on (low)
+Default: deny (incoming), allow (outgoing), disabled (routed)
+New profiles: skip
+
+To                         Action      From
+--                         ------      ----
+22/tcp                     ALLOW IN    192.168.56.0/24            # SSH via ZeroTier
+22/tcp                     ALLOW IN    10.0.2.2                   # Emergency SSH from VirtualBox NAT
+
