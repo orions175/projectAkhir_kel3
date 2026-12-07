@@ -1,0 +1,30 @@
+acl trusted {
+    127.0.0.1;
+    10.202.210.0/24;
+};
+
+options {
+    directory "/var/cache/bind";
+
+    recursion yes;
+    allow-query { trusted; };
+    allow-recursion { trusted; };
+
+    forwarders {
+        1.1.1.1;
+        8.8.8.8;
+    };
+
+    forward only;
+
+    listen-on {
+        127.0.0.1;
+        10.202.210.11;
+    };
+
+    listen-on-v6 { none; };
+
+    allow-transfer { none; };
+
+    version none;
+};

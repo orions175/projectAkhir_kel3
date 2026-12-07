@@ -1,0 +1,13 @@
+//
+// Do any local configuration here
+//
+
+zone "kel03.lab" {
+    type master;
+    file "/etc/bind/db.kel03.lab";
+};
+
+zone "210.202.10.in-addr.arpa" {
+    type master;
+    file "/etc/bind/db.10.202.210";
+};

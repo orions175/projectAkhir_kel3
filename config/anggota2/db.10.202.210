@@ -1,0 +1,14 @@
+$TTL 86400
+@   IN  SOA ns1.kel03.lab. admin.kel03.lab. (
+        2026120701 ; Serial
+        3600       ; Refresh
+        1800       ; Retry
+        604800     ; Expire
+        86400      ; Negative Cache TTL
+)
+
+@   IN  NS  ns1.kel03.lab.
+
+11  IN  PTR srv1.kel03.lab.
+12  IN  PTR srv2.kel03.lab.
+13  IN  PTR srv3.kel03.lab.

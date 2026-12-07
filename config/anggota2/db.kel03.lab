@@ -1,0 +1,26 @@
+$TTL 86400
+@   IN  SOA ns1.kel03.lab. admin.kel03.lab. (
+        2026120701 ; Serial
+        3600       ; Refresh
+        1800       ; Retry
+        604800     ; Expire
+        86400      ; Negative Cache TTL
+)
+
+@       IN  NS      ns1.kel03.lab.
+
+; DNS Server dan Infrastructure
+ns1     IN  A       10.202.210.11
+srv1    IN  A       10.202.210.11
+file    IN  A       10.202.210.11
+
+; Application Server
+srv2    IN  A       10.202.210.12
+portal  IN  A       10.202.210.12
+www     IN  A       10.202.210.12
+
+; Monitoring Server
+srv3    IN  A       10.202.210.13
+mon     IN  A       10.202.210.13
+backup  IN  A       10.202.210.13
+grafana IN  CNAME   mon.kel03.lab.
