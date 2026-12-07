@@ -1,4 +1,4 @@
-# Grand Design — Proyek Akhir Administrasi Server (v2: ZeroTier, kerja terdistribusi)
+# Grand Design — Proyek Akhir Administrasi Server (v3: ZeroTier, penyesuaian jaringan aktual)
 
 **Skenario:** Infrastruktur TI Kampus / Sekolah Kecil — portal akademik mini + berbagi materi kuliah
 **Kelompok:** kel03 (6 anggota) · **Platform:** VirtualBox · Ubuntu Server 26.04 LTS · **Jaringan lab:** ZeroTier · **Domain:** `kel03.lab`
@@ -29,7 +29,7 @@ Pengguna: dosen/guru (mengunggah materi), mahasiswa/siswa (mengakses portal & ma
 | Aspek | Pilihan | Alasan singkat |
 |---|---|---|
 | Platform | VirtualBox, **3 VM** di 3 laptop berbeda | Beban RAM per laptop ringan; tetap memenuhi 4 layanan |
-| Jaringan lab | **ZeroTier** (private network) | Tanpa perlu bertemu/satu LAN; nama & alamat tetap seperti LK (`kel03.lab`, `192.168.56.x`) |
+| Jaringan lab | **ZeroTier** (private network) | Tanpa perlu bertemu/satu LAN; domain tetap seperti LK, subnet disesuaikan (`kel03.lab`, `10.202.210.x`) |
 | OS | Ubuntu Server 26.04 LTS | Pilihan kelompok (**slide menyebut 24.04 / Debian 12, konfirmasi dosen**) |
 | Layanan 1 | DNS — BIND9 | Wajib; zona `kel03.lab` + reverse zone |
 | Layanan 2 | Web — Nginx + HTTPS | Wajib; CA internal (Let's Encrypt tidak bisa untuk `.lab`) |
@@ -46,7 +46,7 @@ Pengguna: dosen/guru (mengunggah materi), mahasiswa/siswa (mengakses portal & ma
 
 ```mermaid
 flowchart TB
-    subgraph ZT["ZeroTier private network kel03-lab · 192.168.56.0/24"]
+    subgraph ZT["ZeroTier private network kel03-lab · 10.202.210.0/24"]
         direction TB
         subgraph HOST1["Laptop A2 · host srv1"]
             S1["srv1-infra · .11<br/>BIND9 · NFSv4 server<br/>node_exporter"]
@@ -60,7 +60,7 @@ flowchart TB
         subgraph HOST4["Laptop A4"]
             BK3["Salinan ke-3 backup"]
         end
-        ADM["Laptop semua anggota · .101 sampai .106<br/>SSH · Browser · Git"]
+        ADM["Laptop semua anggota · IP sesuai inventaris<br/>SSH · Browser · Git"]
     end
 
     S2 -- "DNS 53" --> S1
@@ -70,10 +70,12 @@ flowchart TB
     S1 -- "backup rsync/SSH" --> S3
     S2 -- "backup rsync/SSH" --> S3
     BK3 -- "tarik backup rsync/SSH" --> S3
-    ADM -- "SSH 22 · HTTPS 443 · Grafana 3000" --> S2
+    ADM -- "SSH 22" --> S1
+    ADM -- "SSH 22 · HTTPS 443" --> S2
+    ADM -- "SSH 22 · Grafana 3000" --> S3
 ```
 
-Tiap VM punya satu NIC **NAT** (hanya untuk internet/`apt`). Semua lalu lintas lab lewat interface ZeroTier (`zt…`) di dalam VM.
+Target konfigurasi tiap VM adalah satu NIC **NAT** (hanya untuk internet/`apt`). Semua lalu lintas lab lewat interface ZeroTier (`zt…`) di dalam VM.
 
 ### 3.2 Urutan Ketergantungan Layanan
 
@@ -101,7 +103,7 @@ sequenceDiagram
     participant P as PostgreSQL localhost
     participant F as srv1 NFS
     U->>D: Resolve portal.kel03.lab
-    D-->>U: 192.168.56.12
+    D-->>U: 10.202.210.12
     U->>N: HTTPS portal.kel03.lab
     N->>A: proxy_pass
     A->>P: SELECT (user portal_app)
@@ -121,10 +123,10 @@ sequenceDiagram
 |---|---|
 | Nama jaringan | `kel03-lab` |
 | Access Control | **Private** (setiap node harus diotorisasi A1) |
-| Managed route | `192.168.56.0/24` (LAN). Sama dengan skema LK |
-| IP | Atur **manual per node** (tabel di bawah); nonaktifkan auto-assign atau batasi pool ke `.200–.254` |
-| DNS (Central) | Search domain `kel03.lab`, server `192.168.56.11` |
-| Di tiap node | `sudo zerotier-cli set <NETWORK_ID> allowDNS=1` (Windows/macOS: centang *Allow DNS*) |
+| Managed route | `10.202.210.0/24` (subnet ZeroTier aktual) |
+| IP | IP utama server ditetapkan manual. Pool aktual `.1–.254`; target `.200–.254` setelah koordinasi |
+| DNS | BIND9 `10.202.210.11`, domain `kel03.lab`; konfigurasi pada client karena Custom DNS Central tidak tersedia |
+| Di tiap node | Konfigurasi resolver setelah BIND9 siap; verifikasi dengan dig atau nslookup |
 
 Network ID dibagikan lewat chat kelompok, bukan di repo publik. Nama menu di ZeroTier Central bisa berubah; yang penting nilai di atas.
 
@@ -132,16 +134,16 @@ Network ID dibagikan lewat chat kelompok, bukan di repo publik. Nama menu di Zer
 
 | Node | IP ZeroTier | Keterangan |
 |---|---|---|
-| `srv1-infra` | 192.168.56.11 | VM, host: laptop A2 |
-| `srv2-app` | 192.168.56.12 | VM, host: laptop A3 |
-| `srv3-ops` | 192.168.56.13 | VM, host: laptop A6 |
-| Laptop A1 … A6 | 192.168.56.101 … .106 | Laptop anggota (admin jarak jauh) |
+| `srv1-infra` | 10.202.210.11 | VM, host: laptop A2 |
+| `srv2-app` | 10.202.210.12 | VM, host: laptop A3 |
+| `srv3-ops` | 10.202.210.13 | VM, host: laptop A6 |
+| Laptop A1 ... A6 | Sesuai inventaris | Lihat `docs/inventaris.md` |
 
 ### 4.3 Batas Paket Gratis
 
 Paket gratis ZeroTier saat ini memberi **10 perangkat**. Rencana kita memakai **9 node** (6 laptop + 3 VM), sisa 1. Karena itu:
 
-- **VM sandbox tidak didaftarkan** ke ZeroTier.
+- **VM sandbox tidak diotorisasi secara permanen**. Sandbox A1 telah di-deauthorize untuk menyediakan slot anggota.
 - Hapus node lama/tidak terpakai dari Central.
 - Cek ulang batas di halaman harga ZeroTier saat mendaftar, karena aturan paket bisa berubah.
 
@@ -149,20 +151,20 @@ Paket gratis ZeroTier saat ini memberi **10 perangkat**. Rencana kita memakai **
 
 | Masalah | Penjelasan / solusi |
 |---|---|
-| **Bentrok rentang IP** | VirtualBox Host-Only bawaan memakai `192.168.56.1/24`. Nonaktifkan adapter *VirtualBox Host-Only Ethernet* di laptop anggota (kita tidak memakainya). Bila LAN rumah anggota kebetulan `192.168.56.x`, ganti seluruh rentang lab (lihat §16) |
+| **Bentrok rentang IP** | Subnet awal `192.168.56.0/24` bentrok dengan VirtualBox Host-Only. Subnet lab dipindahkan ke `10.202.210.0/24`. |
 | **Identitas ZeroTier ganda** | Jangan meng-*clone* VM yang sudah punya ZeroTier (identitas sama → bentrok). Instal ZeroTier **setelah** VM dibuat, atau hapus `/var/lib/zerotier-one/identity.*` sebelum clone |
 | **Layanan mengikat ke IP ZeroTier** | Interface `zt…` baru muncul setelah boot. Pakai `listen-on { any; }` di BIND dan batasi lewat ACL + firewall, jangan `listen-on` IP spesifik |
 | **Koneksi lewat relay (lambat)** | Cek `sudo zerotier-cli peers`: kolom path harus `DIRECT`. Jika `RELAY`, NFS dan backup terasa lambat |
 | **Laptop host tidur/mati** | VM ikut mati dan alert `InstanceDown` menyala. Atur host agar tidak sleep selama jam kerja dan saat demo |
-| **Ubuntu 26.04** | Dukungan paket ZeroTier untuk rilis ini **belum diverifikasi**. Jika skrip instal gagal, pakai repo paket terdekat yang didukung atau instal biner resmi, lalu catat di changelog |
+| **Ubuntu 26.04** | Instalasi dan konektivitas ZeroTier pada Ubuntu 26.04 telah berhasil diuji. Jika skrip instal gagal, pakai repo paket terdekat yang didukung atau instal biner resmi, lalu catat di changelog |
 
 ## 5. VM
 
 | VM | Hostname | IP ZeroTier | Host (pemilik laptop) | RAM | vCPU | Disk |
 |---|---|---|---|---|---|---|
-| srv1 | `srv1-infra` | 192.168.56.11 | A2 | 1 GB | 1 | 20 GB (dinamis) |
-| srv2 | `srv2-app` | 192.168.56.12 | A3 | 2 GB | 2 | 25 GB |
-| srv3 | `srv3-ops` | 192.168.56.13 | A6 | 2 GB | 2 | 30 GB (backup + metrik) |
+| srv1 | `srv1-infra` | 10.202.210.11 | A2 | 1 GB | 1 | 20 GB (dinamis) |
+| srv2 | `srv2-app` | 10.202.210.12 | A3 | 2 GB | 2 | 25 GB |
+| srv3 | `srv3-ops` | 10.202.210.13 | A6 | 2 GB | 2 | 30 GB (backup + metrik) |
 
 **VirtualBox:** hanya **Adapter 1 = NAT**. Tambahkan *port forwarding* lokal sebagai **jalur darurat** milik host:
 
@@ -173,33 +175,33 @@ VBoxManage modifyvm "srv1-infra" --natpf1 "ssh-lifeline,tcp,127.0.0.1,2222,,22"
 
 Port 2222 hanya terikat ke `127.0.0.1` laptop host, jadi tidak terbuka ke jaringan mana pun. Jalur ini menyelamatkan saat ZeroTier atau firewall salah konfigurasi (anggota lain tidak punya konsol VirtualBox ke VM di laptop host).
 
-Jaringan di dalam VM: NIC NAT memakai DHCP (internet). Alamat lab datang dari ZeroTier (`192.168.56.x` sesuai tabel §4.2), bukan dari netplan.
+Jaringan di dalam VM: NIC NAT memakai DHCP (internet). Alamat lab datang dari ZeroTier (`10.202.210.x` sesuai tabel §4.2), bukan dari netplan.
 
 ## 6. Rencana Rekaman DNS (zona `kel03.lab`)
 
 | Nama | Tipe | Nilai |
 |---|---|---|
-| `ns1`, `srv1`, `file` | A | 192.168.56.11 |
-| `srv2`, `www`, `portal`, `db` | A | 192.168.56.12 |
-| `srv3`, `mon`, `backup` | A | 192.168.56.13 |
+| `ns1`, `srv1`, `file` | A | 10.202.210.11 |
+| `srv2`, `www`, `portal`, `db` | A | 10.202.210.12 |
+| `srv3`, `mon`, `backup` | A | 10.202.210.13 |
 | `grafana` | CNAME | `mon` |
-| reverse `56.168.192.in-addr.arpa` | PTR | .11, .12, .13 sesuai nama utama |
+| reverse `210.202.10.in-addr.arpa` | PTR | .11, .12, .13 sesuai nama utama |
 
 ## 7. Matriks Firewall (UFW: default deny incoming)
 
-Semua akses lab datang lewat ZeroTier, sehingga sumber `192.168.56.0/24` berarti "hanya node yang diotorisasi A1".
+Akses lab menggunakan ZeroTier. Aturan firewall harus membatasi sumber subnet `10.202.210.0/24` dan interface ZeroTier sesuai kebutuhan.
 
 | Ke | Port | Dari | Keterangan |
 |---|---|---|---|
-| semua VM | 22/tcp | 192.168.56.0/24 | SSH (hanya kunci) |
+| semua VM | 22/tcp | 10.202.210.0/24 | SSH (hanya kunci) |
 | semua VM | 22/tcp | 10.0.2.2 | **Jalur darurat** NAT dari laptop host sendiri |
-| srv1 | 53/tcp+udp | 192.168.56.0/24 | DNS |
-| srv1 | 2049/tcp | 192.168.56.12 | NFSv4 (hanya srv2) |
-| srv2 | 80, 443/tcp | 192.168.56.0/24 | Web |
+| srv1 | 53/tcp+udp | 10.202.210.0/24 | DNS |
+| srv1 | 2049/tcp | 10.202.210.12 | NFSv4 (hanya srv2) |
+| srv2 | 80, 443/tcp | 10.202.210.0/24 | Web |
 | srv2 | 5432, 8000 | — (hanya localhost) | DB & app tidak dibuka |
-| srv3 | 3000/tcp | 192.168.56.0/24 | Grafana |
+| srv3 | 3000/tcp | 10.202.210.0/24 | Grafana |
 | srv3 | 9090, 9093 | localhost saja (boleh dibuka sementara untuk demo) | Prometheus, Alertmanager |
-| srv1, srv2 | 9100/tcp | 192.168.56.13 | node_exporter |
+| srv1, srv2 | 9100/tcp | 10.202.210.13 | node_exporter |
 | semua VM | 9993/udp | — | ZeroTier (opsional; hanya jika koneksi tidak `DIRECT`) |
 
 Pemilik aturan akhir: **Anggota 5**. Anggota lain wajib melaporkan setiap port baru.
@@ -298,7 +300,7 @@ flowchart LR
 
 **Prinsip**
 
-1. **Sandbox dulu.** Tiap anggota punya VM sandbox lokal (Ubuntu 26.04, NAT saja) untuk mencoba komponennya. Sandbox tidak didaftarkan ke ZeroTier.
+1. **Sandbox dulu.** Tiap anggota punya VM sandbox lokal (Ubuntu 26.04, NAT saja) untuk mencoba komponennya. Sandbox hanya boleh diotorisasi sementara jika diperlukan dan kuota tersedia.
 2. **Git = sumber kebenaran.** Semua konfigurasi dan skrip tersimpan sebagai file. Perubahan langsung di VM final yang tidak ada di Git dianggap belum selesai.
 3. **Promote berulang.** Skrip harus bisa dijalankan ulang (idempoten) agar VM final bisa dibangun ulang dari repo.
 4. **Perubahan di VM milik orang lain:** umumkan di chat, siapkan *rollback* (lihat dokumen A5), catat di `changelog.md`.
@@ -362,7 +364,7 @@ Urutan demo 15 menit (dalam mode apa pun):
 | Laptop host rusak/hilang | Backup di laptop lain; bangun ulang VM dari `bootstrap/` + Ansible + restore (dicatat di DR plan) |
 | ZeroTier lewat relay (lambat) atau UDP diblokir jaringan | Cek `zerotier-cli peers`; buka 9993/udp; uji koneksi sebelum demo |
 | Batas 10 perangkat ZeroTier terlampaui | Rencana 9 node; sandbox tidak didaftarkan; hapus node basi |
-| Bentrok rentang IP `192.168.56.0/24` | Nonaktifkan Host-Only VirtualBox; alternatif rentang di §16 |
+| Bentrok rentang IP | Subnet awal `192.168.56.0/24` telah diganti menjadi `10.202.210.0/24`. |
 | Paket/repo (termasuk ZeroTier) belum mendukung Ubuntu 26.04 | Cek sejak pekan 13; fallback biner resmi/Docker atau Ubuntu 24.04 (sesuai slide) |
 | Konfigurasi menyimpang antara sandbox dan VM final | Semua lewat Git + skrip idempoten; larang perubahan manual tanpa catatan |
 | Kredensial atau token bocor ke repo | `.gitignore` ketat; cek `git log -p \| grep -i -E 'password\|token'` sebelum final |
@@ -373,11 +375,11 @@ Urutan demo 15 menit (dalam mode apa pun):
 - [ ] Konfirmasi dosen: Ubuntu **26.04** diperbolehkan (slide: 24.04 / Debian 12).
 - [ ] Konfirmasi dosen: format presentasi (daring/tatap muka) dan apakah VM boleh tersebar di beberapa laptop.
 - [x] Nomor kelompok: kel03.
-- [ ] Nama 6 anggota pada tabel peran.
-- [ ] Verifikasi instal ZeroTier di Ubuntu 26.04 (A1, pekan 13).
+- [x] Nama 6 anggota dicatat pada `docs/inventaris.md`.
+- [x] Verifikasi instal ZeroTier di Ubuntu 26.04 (A1, pekan 13).
 - [ ] Jadwal ketersediaan host (`docs/jadwal-host.md`).
 - [ ] Nilai RTO/RPO final (usulan: RPO 24 jam, RTO 60 menit; RTO mencakup re-join ZeroTier).
-- [ ] Cadangan rentang jaringan bila bentrok: `10.147.56.0/24` (ganti dengan `sed -i 's/192\.168\.56\./10.147.56./g'` di seluruh repo, dan beri tahu dosen karena slide menyebut `192.168.56.x`).
+- [x] Penyesuaian subnet ZeroTier ke `10.202.210.0/24` karena konflik dengan VirtualBox Host-Only.
 
 ## 17. Konvensi
 
