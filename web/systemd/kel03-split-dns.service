@@ -1,0 +1,17 @@
+[Unit]
+Description=Split DNS Internal Kelompok 03
+Wants=systemd-resolved.service
+BindsTo=sys-subsystem-net-devices-ztu7tgr73t.device
+After=systemd-resolved.service sys-subsystem-net-devices-ztu7tgr73t.device
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/resolvectl dns ztu7tgr73t 10.202.210.11
+ExecStart=/usr/bin/resolvectl domain ztu7tgr73t ~kel03.lab
+ExecStart=/usr/bin/resolvectl default-route ztu7tgr73t no
+ExecStart=/usr/bin/resolvectl flush-caches
+ExecStopPost=-/usr/bin/resolvectl revert ztu7tgr73t
+RemainAfterExit=yes
+
+[Install]
+WantedBy=sys-subsystem-net-devices-ztu7tgr73t.device
