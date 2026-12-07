@@ -1,0 +1,7 @@
+# /etc/proyek-backup.conf  (srv3: tujuan lokal, bukan SSH)
+HOST_TAG=srv3
+PATHS="/etc/prometheus /etc/alertmanager /etc/grafana /opt/proyek/monitoring"
+PRE_HOOK=""
+REMOTE="/srv/backup/srv3/"
+RSYNC_EXTRA="--chown=backup:backup"      # agar kunci pull (user backup) bisa membaca
+KEEP_DAYS=14

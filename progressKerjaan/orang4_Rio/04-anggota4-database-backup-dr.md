@@ -1,6 +1,6 @@
 # Anggota 4 — Database (PostgreSQL), Backup & Disaster Recovery
 
-**Nama:** ____________  **Buddy:** Anggota 6 (Monitoring/Automasi)
+**Nama:** Rio Meidi Ataurrahman  **Buddy:** Anggota 6 (Monitoring/Automasi)
 **VM:** tamu di `srv2-app` (DB), `srv1`, `srv3` (backup) · **Rubrik utama:** K2, K4
 
 Kamu memegang dua hal yang paling sering ditanya dosen: **privilege minimal** dan **restore yang benar-benar diuji**. Backup harus mulai berjalan di **pekan 14**, bukan pekan 15. Karena tiap VM ada di laptop yang berbeda, desain backup kita kebetulan memenuhi 3-2-1 secara nyata.
@@ -32,7 +32,7 @@ flowchart LR
 ```
 
 | Aturan 3-2-1 | Implementasi |
-|---|---|
+| --- | --- |
 | **3** salinan | Data produksi (laptop A2/A3) + salinan srv3 (laptop A6) + salinan laptop A4 |
 | **2** media berbeda | Disk virtual VM vs disk fisik laptop A4 (atau cloud) |
 | **1** di lokasi lain | Laptop A6 dan A4 berada di lokasi fisik berbeda dari host sumber |
@@ -108,7 +108,7 @@ KEEP_DAYS=14
 ```
 
 | Host | Yang dibackup |
-|---|---|
+| --- | --- |
 | srv1 | `/etc/bind`, `/etc/exports`, `/srv/nfs` |
 | srv2 | dump DB `portal`, `/etc/nginx`, `/etc/ssl/kel03`, `web/` (salin `.env` hanya dalam arsip terenkripsi, bukan di repo) |
 | srv3 | `/etc/prometheus`, `/etc/alertmanager`, `/etc/grafana`, ekspor dashboard |
@@ -226,7 +226,7 @@ Skenario DR drill (catat jam mulai/selesai di `dr-plan.md`):
 ## Yang Kamu Terima / Serahkan
 
 | Dari/Ke | Isi |
-|---|---|
+| --- | --- |
 | ➜ A3 | Detail koneksi DB (lewat password manager), skema, data contoh |
 | ◄ A2, A3, A6 | Daftar path yang perlu dibackup |
 | ➜ A6 | Metrik `backup_last_success_timestamp_seconds` untuk alert `BackupStale` |

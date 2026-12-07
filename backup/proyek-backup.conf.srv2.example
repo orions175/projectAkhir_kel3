@@ -1,0 +1,8 @@
+# /etc/proyek-backup.conf  (srv2)
+HOST_TAG=srv2
+PATHS="/etc/nginx /etc/ssl/kelXX /opt/proyek/web/docker-compose.yml /opt/proyek/web/app"   # sesuaikan lokasi repo web/ (tanpa .env, tanpa ca.key)
+PRE_HOOK="pg"
+SECRET_FILES="/opt/proyek/web/.env"      # masuk arsip terenkripsi saja
+GPG_PASSFILE="/root/.backup-gpg-pass"    # mode 600; passphrase JUGA di password manager
+REMOTE="backup@backup.kelXX.lab:/srv/backup/srv2/"
+KEEP_DAYS=14

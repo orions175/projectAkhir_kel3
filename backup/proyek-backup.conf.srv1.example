@@ -1,0 +1,6 @@
+# /etc/proyek-backup.conf  (srv1)
+HOST_TAG=srv1
+PATHS="/etc/bind /etc/exports /srv/nfs"
+PRE_HOOK=""
+REMOTE="backup@backup.kelXX.lab:/srv/backup/srv1/"
+KEEP_DAYS=14
