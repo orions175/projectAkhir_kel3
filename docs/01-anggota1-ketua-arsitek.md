@@ -1,6 +1,6 @@
 # Anggota 1 — Ketua · Arsitek · Integrator · Admin ZeroTier & Git
 
-**Nama:** ____________  **Buddy:** Anggota 5 (Keamanan)
+**Nama:** Paksi Dwirangga  **Buddy:** Anggota 5 (Keamanan)
 **VM:** tidak menjadi host (kamu admin jaringan dan repo) · **Rubrik utama:** K1, K5, K6, K7
 
 Baca dulu `00-grand-design.md`. Kamu pemilik dokumen itu. Karena tim bekerja terpisah, **tugas terbesarmu adalah membuat semua orang bisa bekerja sendiri tanpa menunggu**: jaringan ZeroTier, skrip bootstrap, repo, dan aturan main yang jelas.
@@ -16,14 +16,14 @@ Baca dulu `00-grand-design.md`. Kamu pemilik dokumen itu. Karena tim bekerja ter
 
 ### Pekan 13 — Fondasi (semua anggota menunggu ini!)
 
-- [ ] Daftar akun ZeroTier Central (kamu satu-satunya admin). Buat jaringan `kel03-lab` **Private** dengan pengaturan dari grand design §4.1.
-- [ ] Verifikasi instal ZeroTier di Ubuntu 26.04 pada VM sandbox milikmu. Catat hasil dan fallback.
-- [ ] Buat repo Git privat `proyek-kel03` dengan struktur dan `.gitignore` dari grand design §9; undang semua anggota.
-- [ ] Tulis skrip `bootstrap/00-base.sh`, `10-zerotier.sh`, `20-users.sh` (kerangka di bawah) dan uji di sandbox.
-- [ ] Kumpulkan kunci publik SSH semua anggota ke `keys/<nama>.pub` (lewat PR atau chat).
-- [ ] Bagikan Network ID lewat chat (bukan di repo publik); otorisasi node masuk dan beri nama + IP statis.
+- [x] Daftar akun ZeroTier Central (kamu satu-satunya admin). Buat jaringan `kel03-lab` **Private** dengan pengaturan dari grand design §4.1.
+- [x] Verifikasi instal ZeroTier di Ubuntu 26.04 pada VM sandbox milikmu. Catat hasil dan fallback.
+- [x] Buat repo Git privat `projectAkhir_kel3` dengan struktur dan `.gitignore` dari grand design §9; undang semua anggota.
+- [x] Tulis skrip `bootstrap/00-base.sh`, `10-zerotier.sh`, `20-users.sh` (kerangka di bawah) dan uji di sandbox.
+- [x] Kumpulkan kunci publik SSH semua anggota ke `keys/<nama>.pub` (lewat PR atau chat).
+- [x] Bagikan Network ID lewat chat (bukan di repo publik); otorisasi node masuk dan beri nama + IP statis.
 - [ ] Buat `docs/jadwal-host.md` bersama A2, A3, A6; buat papan tugas (GitHub Projects/Trello).
-- [ ] Gambar diagram arsitektur v1 dalam **Mermaid** (mulai dari grand design §3).
+- [x] Gambar diagram arsitektur v1 dalam **Mermaid** (mulai dari grand design §3).
 - [ ] Tetapkan aturan komunikasi: standup tertulis harian, batas review PR 24 jam.
 
 ### Pekan 14 — Integrasi
@@ -52,7 +52,7 @@ Baca dulu `00-grand-design.md`. Kamu pemilik dokumen itu. Karena tim bekerja ter
 flowchart LR
     A["Anggota menjalankan<br/>10-zerotier.sh NETWORK_ID"] --> B["Node muncul di<br/>ZeroTier Central"]
     B --> C["A1: centang Auth,<br/>beri nama + IP statis"]
-    C --> D["allowDNS=1<br/>DNS lab otomatis"]
+    C --> D["Konfigurasi DNS client<br/>setelah BIND9 siap"]
     D --> E["Tes: ping dan dig<br/>srv1.kel03.lab"]
     E -- "gagal" --> F["Cek: peers DIRECT atau RELAY,<br/>rentang IP bentrok, resolvectl status"]
     F --> E
@@ -61,58 +61,29 @@ flowchart LR
 ### Setup ZeroTier Central (ringkas)
 
 1. Buat jaringan → nama `kel03-lab`, **Access Control: Private**.
-2. Managed Routes: hanya `192.168.56.0/24` (LAN). Nonaktifkan rentang auto-assign bawaan atau batasi ke `.200–.254`.
-3. DNS: *Search Domain* `kel03.lab`, *Server* `192.168.56.11` (aktif setelah A2 menyalakan BIND9).
+2. Gunakan subnet ZeroTier `10.202.210.0/24`. IP utama server ditetapkan manual; perubahan pool auto-assign dilakukan setelah koordinasi.
+3. DNS internal: `kel03.lab`, server `10.202.210.11`. Custom DNS Central tidak tersedia; konfigurasi resolver dilakukan pada client setelah BIND9 aktif.
 4. Untuk tiap node yang muncul di *Members*: centang **Auth**, isi nama (`srv1-infra`, `laptop-a2`, …) dan IP manual sesuai grand design §4.2.
 5. Pastikan jumlah node ≤ batas paket (rencana 9 dari 10).
 
-### Kerangka Skrip Bootstrap
+### Skrip Bootstrap Aktual
 
-`bootstrap/00-base.sh`:
-
-```bash
-#!/usr/bin/env bash
-set -euo pipefail
-sudo apt update && sudo apt full-upgrade -y
-sudo apt install -y chrony curl vim git rsync htop dnsutils
-sudo timedatectl set-timezone Asia/Jakarta
-sudo systemctl enable --now chrony
-```
-
-`bootstrap/10-zerotier.sh`:
+Gunakan skrip yang tersedia di repository, bukan menyalin kerangka lama.
 
 ```bash
-#!/usr/bin/env bash
-set -euo pipefail
-NWID="${1:?Usage: $0 <NETWORK_ID>}"
-if ! command -v zerotier-cli >/dev/null; then
-  curl -fsSL https://install.zerotier.com | sudo bash
-fi
-sudo systemctl enable --now zerotier-one
-sudo zerotier-cli join "$NWID"
-sudo zerotier-cli set "$NWID" allowDNS=1
-echo "Node ID: $(sudo zerotier-cli info | awk '{print $3}')"
-echo "Minta A1 mengotorisasi node ini dan memberi IP di ZeroTier Central."
+sudo bash bootstrap/00-base.sh
+sudo bash bootstrap/10-zerotier.sh <NETWORK_ID>
+sudo bash bootstrap/20-users.sh
 ```
 
-`bootstrap/20-users.sh` (jalankan dari root repo; `TEMP_PASS` dikirim lewat chat privat dan wajib diganti saat login pertama):
-
-```bash
-#!/usr/bin/env bash
-set -euo pipefail
-: "${TEMP_PASS:?set TEMP_PASS dulu}"
-cd "$(dirname "$0")/.."
-sudo groupadd -f sshusers
-for pub in keys/*.pub; do
-  name="$(basename "$pub" .pub)"; user="adm-$name"
-  id "$user" &>/dev/null || sudo useradd -m -s /bin/bash -G sudo,sshusers "$user"
-  echo "$user:$TEMP_PASS" | sudo chpasswd && sudo chage -d 0 "$user"
-  sudo install -d -m 700 -o "$user" -g "$user" "/home/$user/.ssh"
-  sudo install -m 600 -o "$user" -g "$user" "$pub" "/home/$user/.ssh/authorized_keys"
-done
-```
-
-> Jika skrip instal ZeroTier gagal di Ubuntu 26.04, catat pesan errornya, coba repo paket terdekat yang didukung atau biner resmi, lalu perbarui skrip dan changelog.
+- `00-base.sh`: paket dasar, timezone dan chrony.
+- `10-zerotier.sh`: instalasi, join dan konfigurasi ZeroTier.
+- `20-users.sh`: validasi public key, pembuatan akun administrator,
+  password interaktif, grup sudo dan sshusers, serta authorized_keys.
+- Public key berasal dari folder `keys/`.
+- Password setiap akun harus unik dan aman.
+- Rotasi password sementara dan review keamanan dilakukan bersama A5.
+- DNS internal dikonfigurasi terpisah setelah BIND9 siap.
 
 ### Membuat VM dari ISO (dipandu oleh tiap host)
 
@@ -120,7 +91,7 @@ done
 2. **Adapter 1 = NAT saja** (tidak ada Host-Only). Disk dinamis sesuai grand design §5.
 3. Installer: minimal install, centang **OpenSSH server**, buat user awal.
 4. Tambah jalur darurat: `VBoxManage modifyvm "<nama-vm>" --natpf1 "ssh-lifeline,tcp,127.0.0.1,2222,,22"`.
-5. Di VM: `git clone` repo (atau salin folder `bootstrap/` lewat `scp -P 2222 -r bootstrap adm@127.0.0.1:~`), lalu jalankan `00-base.sh` → `10-zerotier.sh <NETWORK_ID>` → `20-users.sh`. Setelah A1 mengotorisasi node, anggota lain bisa SSH lewat nama `.kel03.lab`.
+5. Di VM: `git clone` repo (atau salin folder `bootstrap/` lewat `scp -P 2222 -r bootstrap adm@127.0.0.1:~`), lalu jalankan `00-base.sh` → `10-zerotier.sh <NETWORK_ID>` → `20-users.sh`. Setelah A1 mengotorisasi node, anggota lain bisa SSH lewat IP ZeroTier, atau nama `.kel03.lab` setelah DNS siap.
 6. Set hostname: `sudo hostnamectl set-hostname srv1-infra` (sesuaikan).
 
 > Jika perlu clone VM (mis. membuat sandbox dari VM yang sudah berjalan): reset `machine-id`, host key SSH, dan **hapus `/var/lib/zerotier-one/identity.*`** sebelum clone.
@@ -173,7 +144,7 @@ Prinsip K5: *dapat direproduksi* — orang lain bisa membangun ulang hanya dari 
 ## Jebakan Umum
 
 - Node baru tidak otorisasi → *ping* gagal padahal join berhasil.
-- Rentang `192.168.56.0/24` bentrok dengan Host-Only VirtualBox atau LAN rumah.
+- Subnet awal `192.168.56.0/24` bentrok dengan Host-Only VirtualBox; subnet aktual adalah `10.202.210.0/24`.
 - Clone VM yang sudah punya ZeroTier → identitas ganda.
 - Network ID, token API, atau `ca.key` ter-commit ke repo.
 - Mengubah desain tanpa memperbarui diagram dan inventaris.
