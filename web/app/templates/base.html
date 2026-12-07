@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#172b70">
+  <title>{% block title %}Beranda{% endblock %} | PAKSI</title>
+  <link rel="icon" href="{{ url_for('static', filename='brand.svg') }}" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ url_for('static', filename='portal.css') }}">
+  <script defer src="{{ url_for('static', filename='portal.js') }}"></script>
+</head>
+{% macro icon(name, class_name='icon') %}<svg class="{{ class_name }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="{{ url_for('static', filename='icons.svg') }}#{{ name }}"/></svg>{% endmacro %}
+{% set links = [('home','Beranda','/','home'),('mahasiswa','Mahasiswa','/mahasiswa','users'),('matakuliah','Mata Kuliah','/matakuliah','book'),('krs','KRS','/krs','calendar'),('materi','Materi','/materi','layers')] %}
+<body class="{% if active=='home' %}home-page{% else %}inner-page{% endif %}">
+<a class="skip" href="#main">Langsung ke konten</a>
+<header class="site-header">
+ <div class="shell nav-wrap">
+  <a href="/" class="brand" aria-label="PAKSI Beranda"><img src="{{ url_for('static',filename='brand.svg') }}" alt="" width="49" height="43"><strong>PAKSI</strong><span>Portal Akademik dan Sistem Informasi</span></a>
+  <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav">{{ icon('menu') }}<span>Menu</span></button>
+  <nav id="nav" aria-label="Navigasi utama">{% for key,label,href,glyph in links %}<a href="{{ href }}"{% if active==key %} class="active" aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}</nav>
+  <a class="nav-status" href="/#status"><i class="status-dot"></i>{% if is_preview %}Mode demo{% else %}Status layanan{% endif %}</a>
+ </div>
+</header>
+<main id="main">{% block content %}{% endblock %}</main>
+<footer class="site-footer"><div class="shell footer-wrap"><div><a class="footer-brand" href="/">{{ icon('cap') }} PAKSI</a><p>Portal Akademik dan Sistem Informasi</p></div><p>Administrasi Server · Kelompok 03 · 2026<br><span>portal.kel03.lab</span></p><a href="#main" class="back-top">Kembali ke atas {{ icon('up') }}</a></div></footer>
+</body></html>
