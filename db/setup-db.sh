@@ -5,7 +5,9 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-psql_pg() { sudo -u postgres psql -v ON_ERROR_STOP=1 "$@"; }
+# cd /tmp: user postgres tidak boleh masuk ke home kamu. File SQL dibaca lewat stdin (<)
+# oleh shell pemanggil, bukan oleh postgres, jadi aman walau home berizin 750.
+psql_pg() { ( cd /tmp && sudo -u postgres psql -v ON_ERROR_STOP=1 "$@" ); }
 
 psql_pg <<'SQL'
 DO $$ BEGIN
@@ -24,12 +26,12 @@ fi
 
 if [[ -t 0 ]] && ! psql_pg -tAc "SELECT rolpassword IS NOT NULL FROM pg_authid WHERE rolname='portal_app'" | grep -q t; then
   echo ">> Set password portal_app (simpan di password manager):"
-  sudo -u postgres psql -c "\password portal_app"
+  ( cd /tmp && sudo -u postgres psql -c "\password portal_app" )
 fi
 
-psql_pg -d portal -f db/schema.sql
-psql_pg -d portal -f db/grants.sql
-psql_pg -d portal -f db/seed.sql
+psql_pg -d portal -f - < db/schema.sql
+psql_pg -d portal -f - < db/grants.sql
+psql_pg -d portal -f - < db/seed.sql
 
 echo ">> listen_addresses (harus 'localhost'):"
 psql_pg -tAc "SHOW listen_addresses;"

@@ -11,7 +11,7 @@ sudo -u postgres psql -c "SELECT pg_terminate_backend(pid) FROM pg_stat_activity
 sudo -u postgres dropdb --if-exists portal
 sudo -u postgres createdb -O portal_owner portal
 sudo -u postgres pg_restore -d portal "$DUMP"
-sudo -u postgres psql -d portal -f db/grants.sql >/dev/null
+sudo -u postgres psql -d portal < db/grants.sql >/dev/null   # stdin: postgres tak perlu akses ke home
 ( cd /srv/proyek-web 2>/dev/null && docker compose start portal ) || true
 
 echo ">> mahasiswa: $(sudo -u postgres psql -d portal -tAc 'SELECT count(*) FROM mahasiswa')"
