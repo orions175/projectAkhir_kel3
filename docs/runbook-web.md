@@ -331,7 +331,7 @@ Serahkan kepada A4 cakupan backup `/etc/nginx`, `/etc/ssl/kel03` (tanpa root CA 
   tersedia akun admin yang dapat digunakan.
 - Uji login, pembatasan role, CSRF, dan isolasi data mahasiswa.
 
-Restore penuh PAKSI v2 belum diuji end-to-end.
+Restore database PAKSI v2 pada instance PostgreSQL yang sama telah berhasil. Pemulihan penuh pada VM baru belum diuji.
 
 
 ## 11. Bukti dan pekerjaan tersisa
@@ -369,6 +369,11 @@ Restore penuh PAKSI v2 belum diuji end-to-end.
 | Manual recovery PAKSI v2 | PASS | 125 |
 | Automatic recovery PAKSI v2 | PASS | 126 |
 | Backup database PAKSI v2 | PASS pemeriksaan arsip | 127 |
+| Audit listener dan privilege PostgreSQL | Selesai, hardening pending | 131-132 |
+| Restore database PAKSI v2 | PASS | 133 |
+| Validasi struktur dan constraint restore | PASS | 134 |
+| Perbandingan jumlah data | PASS | 135 |
+| Cleanup database pengujian | PASS | 136 |
 | Isolasi data mahasiswa | Menunggu konfirmasi pengujian | 128 |
 
 Nomor bukti adalah rujukan penamaan screenshot.
@@ -394,7 +399,8 @@ Keberadaan seluruh file screenshot belum diverifikasi.
 - [ ] Hardening UFW, SSH, dan Fail2ban bersama A5.
 - [ ] Pembatasan listener dan akses PostgreSQL bersama A4.
 - [ ] Integrasi migrasi ke prosedur setup dan restore A4.
-- [ ] Pengujian restore penuh backup PAKSI v2.
+- [x] Pengujian restore backup PAKSI v2 pada instance yang sama.
+- [ ] Pengujian pemulihan penuh pada VM baru.
 - [ ] Integrasi monitoring bersama A6.
 - [ ] Investigasi worker timeout jika berulang.
 - [ ] Review akhir dan integrasi branch bersama A1.
@@ -585,7 +591,7 @@ permission 600, dan telah diperiksa daftar isi serta SHA-256.
 Backup terbaru mencakup tabel akademik, tabel autentikasi,
 sequence, constraint, foreign key, dan ACL.
 
-Restore penuh belum diuji. Koordinasikan dengan A4.
+Restore database terpisah telah berhasil diuji. Pemulihan penuh pada VM baru masih perlu dikoordinasikan dengan A4.
 Backup lokal dan snapshot tidak menggantikan backup
 independen yang terlindungi.
 
@@ -653,6 +659,100 @@ dievaluasi bersama A1.
 Jangan mengaktifkan firewall atau mengubah konfigurasi
 SSH secara sepihak tanpa memastikan akses cadangan NAT
 dan akses administrasi anggota tetap tersedia.
+
+### 12.10 Pengujian restore PostgreSQL
+
+Pengujian dilakukan pada 9 Desember 2026 menggunakan backup:
+
+`/var/backups/paksi/portal-post-v2-20261209-011115.dump`
+
+Backup berukuran 25 KB, format PostgreSQL CUSTOM,
+dengan permission 600 dan owner root:root.
+
+SHA-256:
+`80cd0f44b7818f5bfb7af9417a1090dba221617a218b9d170bbdb45b960d11eb`
+
+#### Prosedur pengujian
+
+1. Membuat database terpisah portal_restore_test.
+2. Mencabut privilege CONNECT dari PUBLIC.
+3. Menjalankan pg_restore dengan single transaction
+   dan exit on error.
+4. Memeriksa jumlah data hasil restore.
+5. Memeriksa kepemilikan tabel dan constraint.
+6. Memastikan portal_app tidak memiliki CONNECT
+   pada database pengujian.
+7. Memastikan health database aplikasi tetap normal.
+8. Menghapus database pengujian setelah validasi.
+
+Database aktif portal tidak ditimpa atau dihapus.
+
+#### Hasil perbandingan jumlah data
+
+| Tabel | Database aktif | Database restore | Selisih |
+|---|---:|---:|---:|
+| mahasiswa | 8 | 8 | 0 |
+| matakuliah | 7 | 7 | 0 |
+| krs | 14 | 14 | 0 |
+| app_users | 3 | 3 | 0 |
+| Total | 32 | 32 | 0 |
+
+Seluruh empat tabel dimiliki portal_owner.
+
+Sebanyak 16 constraint pada tabel app_users
+berstatus tervalidasi, termasuk primary key,
+foreign key, unique, check, dan not-null.
+
+Pemeriksaan CONNECT portal_app terhadap database
+pengujian menghasilkan false.
+
+Setelah database pengujian dihapus, database portal
+tetap tersedia dan endpoint /health/db mengembalikan
+status ok. Kedua file backup tetap tersimpan.
+
+Kesimpulan: restore pada instance PostgreSQL yang
+sama berhasil. Kesamaan setiap nilai baris belum
+dibandingkan. Pemulihan penuh pada VM baru belum diuji.
+
+Backup otomatis dan salinan backup independen di
+luar VM masih perlu dikonfirmasi bersama A4.
+
+### 12.11 Audit keamanan PostgreSQL
+
+Hasil audit terakhir:
+
+| Parameter | Kondisi aktual |
+|---|---|
+| PostgreSQL | Versi 18 |
+| Port | 5432 |
+| Listen addresses | localhost,10.202.210.12 |
+| Autentikasi TCP | SCRAM-SHA-256 |
+| portal_app | Non-superuser |
+| portal_owner | NOLOGIN |
+| portal_admin | Superuser |
+| Akses remote portal_app | 10.202.210.209/32 |
+| Akses remote portal_admin | 0.0.0.0/0 |
+| UFW | Inactive |
+| Health database aplikasi | OK |
+
+Lokasi konfigurasi:
+
+- /etc/postgresql/18/main/postgresql.conf
+- /etc/postgresql/18/main/pg_hba.conf
+
+Rekomendasi:
+
+- Batasi listener PostgreSQL ke localhost apabila
+  koneksi database langsung tidak diperlukan.
+- Hapus aturan remote yang tidak diperlukan.
+- Evaluasi privilege superuser portal_admin.
+- Gunakan SSH atau SSH tunnel untuk administrasi
+  database apabila disepakati A4.
+- Koordinasikan firewall dengan A5 dan monitoring
+  dengan A6.
+
+Audit tidak mengubah konfigurasi PostgreSQL,
+privilege role, maupun firewall.
 
 ## Referensi internal
 
