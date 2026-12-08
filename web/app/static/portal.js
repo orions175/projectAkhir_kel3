@@ -109,3 +109,19 @@ if (load) {
   $('material-back').addEventListener('click',()=>read(current.replace(/[^/]+\/$/,'')));
   $('material-search').addEventListener('input',render);
 }
+
+// Close the account disclosure on outside click or Escape; retain keyboard access.
+const profileMenu = $('profile-menu');
+if (profileMenu) {
+  const trigger = profileMenu.querySelector('summary');
+  document.addEventListener('click', (event) => {
+    if (profileMenu.open && !profileMenu.contains(event.target)) profileMenu.open = false;
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && profileMenu.open) {
+      event.preventDefault();
+      profileMenu.open = false;
+      trigger.focus();
+    }
+  });
+}

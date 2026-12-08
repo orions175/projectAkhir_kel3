@@ -2,10 +2,19 @@ import os
 
 import psycopg
 from psycopg.rows import dict_row
-from flask import Flask, abort, jsonify, render_template
+from flask import Flask, abort, jsonify, render_template, g, redirect, url_for
+from database import query
+from auth import init_auth
+from admin import bp as admin_bp
 
 app = Flask(__name__)
 app.config['MAX_CONTENT_LENGTH'] = 16 * 1024
+secret = os.environ.get('PAKSI_SECRET_KEY', '')
+if len(secret) < 32:
+    raise RuntimeError('PAKSI_SECRET_KEY must contain at least 32 characters')
+app.secret_key = secret
+init_auth(app)
+app.register_blueprint(admin_bp)
 
 # Preview contains synthetic records only; never substitute it on DB failure.
 STUDENTS = [dict(nim=f'DEMO{i:04d}', nama=n, prodi=p, angkatan=y) for i, (n,p,y) in enumerate([
@@ -42,19 +51,6 @@ COUNT_SQL = '''SELECT (SELECT COUNT(*) FROM public.mahasiswa) AS mahasiswa,
 def preview():
     return not bool(os.environ.get('DB_PASSWORD'))
 
-def records_allowed():
-    return os.environ.get('PORTAL_SHOW_RECORDS', '').strip() == '1'
-
-def query(sql):
-    with psycopg.connect(host=os.environ.get('DB_HOST','127.0.0.1'),
-                         port=os.environ.get('DB_PORT','5432'),
-                         dbname=os.environ.get('DB_NAME','portal'),
-                         user=os.environ.get('DB_USER','portal_app'),
-                         password=os.environ.get('DB_PASSWORD',''),
-                         connect_timeout=5, row_factory=dict_row,
-                         options='-c default_transaction_read_only=on -c statement_timeout=5000') as conn:
-        return conn.execute(sql).fetchall()
-
 @app.context_processor
 def common():
     return dict(is_preview=preview())
@@ -83,10 +79,30 @@ def directory(section):
     if section not in PAGES:
         abort(404)
     page = PAGES[section]
-    if not preview() and not records_allowed():
-        return render_template('directory.html', active=section, page=page, rows=[], locked=True), 403
-    rows = page['sample'] if preview() else query(page['query'])
+    if section == 'matakuliah':
+        rows = page['sample'] if preview() else query(page['query'])
+    else:
+        if not g.user:
+            return redirect(url_for('auth.login'))
+        if g.user['role'] == 'admin':
+            rows = query(page['query'])
+        elif section == 'mahasiswa':
+            rows = query('SELECT nim,nama,prodi,angkatan FROM public.mahasiswa WHERE nim=%s', (g.user['nim'],))
+        else:
+            rows = query('''SELECT k.nim,m.nama AS mahasiswa,k.kode,mk.nama AS matakuliah,mk.sks,k.semester
+                  FROM public.krs k JOIN public.mahasiswa m ON k.nim=m.nim
+                  JOIN public.matakuliah mk ON k.kode=mk.kode WHERE k.nim=%s ORDER BY k.semester DESC,k.kode''', (g.user['nim'],))
     return render_template('directory.html', active=section, page=page, rows=rows, locked=False)
+
+@app.get('/profil')
+def profile():
+    if not g.user:
+        return redirect(url_for('auth.login'))
+    if g.user['role'] == 'admin':
+        return redirect(url_for('admin.dashboard'))
+    rows = query('SELECT nim,nama,prodi,angkatan FROM public.mahasiswa WHERE nim=%s', (g.user['nim'],))
+    if not rows: abort(404)
+    return render_template('user/profile.html', active='profil', student=rows[0])
 
 @app.get('/health')
 def health():
@@ -111,3 +127,11 @@ def database_error(error):
 @app.errorhandler(404)
 def not_found(error):
     return render_template('error.html', active='', code='404', title='Halaman tidak ditemukan', message='Alamat yang kamu buka tidak tersedia.'), 404
+
+@app.errorhandler(403)
+def forbidden(error):
+    return render_template('error.html', active='', code='403', title='Akses ditolak', message='Akun ini tidak memiliki izin untuk halaman tersebut.'), 403
+
+@app.errorhandler(400)
+def bad_request(error):
+    return render_template('error.html', active='', code='400', title='Permintaan tidak valid', message='Muat ulang halaman dan coba lagi.'), 400

@@ -1,0 +1,5 @@
+{% extends 'base.html' %}
+{% block title %}Admin PAKSI{% endblock %}
+{% block content %}
+<div class="shell admin-layout"><aside class="admin-sidebar"><div class="admin-mark">{{ icon('shield') }} <strong>Admin Console</strong></div><p>Pengelolaan akademik</p><nav aria-label="Navigasi admin"><a href="{{ url_for('admin.dashboard') }}">{{ icon('chart') }} Dashboard</a><a href="{{ url_for('admin.directory',section='mahasiswa') }}">{{ icon('users') }} Mahasiswa</a><a href="{{ url_for('admin.directory',section='matakuliah') }}">{{ icon('book') }} Mata Kuliah</a><a href="{{ url_for('admin.directory',section='krs') }}">{{ icon('calendar') }} KRS</a><a href="{{ url_for('admin.users') }}">{{ icon('shield') }} Akun Pengguna</a><a href="/">{{ icon('home') }} Portal utama</a></nav><div class="admin-sidebar-foot">{{ current_user.username }}<form method="post" action="{{ url_for('auth.logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit" class="btn btn-outline">Keluar</button></form></div></aside><section class="admin-content">{% block admin_content %}{% endblock %}</section></div>
+{% endblock %}

@@ -6,10 +6,12 @@
   <title>{% block title %}Beranda{% endblock %} | PAKSI</title>
   <link rel="icon" href="{{ url_for('static', filename='brand.svg') }}" type="image/svg+xml">
   <link rel="stylesheet" href="{{ url_for('static', filename='portal.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='admin.css') }}">
   <script defer src="{{ url_for('static', filename='portal.js') }}"></script>
 </head>
 {% macro icon(name, class_name='icon') %}<svg class="{{ class_name }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="{{ url_for('static', filename='icons.svg') }}#{{ name }}"/></svg>{% endmacro %}
-{% set links = [('home','Beranda','/','home'),('mahasiswa','Mahasiswa','/mahasiswa','users'),('matakuliah','Mata Kuliah','/matakuliah','book'),('krs','KRS','/krs','calendar'),('materi','Materi','/materi','layers')] %}
+{% set links = [('home','Beranda','/','home'),('matakuliah','Mata Kuliah','/matakuliah','book'),('materi','Materi','/materi','layers')] %}
+{% if current_user %}{% set links = links + [('mahasiswa','Mahasiswa' if current_user.role=='admin' else 'Data Saya','/mahasiswa','users'),('krs','KRS' if current_user.role=='admin' else 'KRS Saya','/krs','calendar')] %}{% endif %}
 <body class="{% if active=='home' %}home-page{% else %}inner-page{% endif %}">
 <a class="skip" href="#main">Langsung ke konten</a>
 <header class="site-header">
@@ -17,9 +19,36 @@
   <a href="/" class="brand" aria-label="PAKSI Beranda"><img src="{{ url_for('static',filename='brand.svg') }}" alt="" width="49" height="43"><strong>PAKSI</strong><span>Portal Akademik dan Sistem Informasi</span></a>
   <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav">{{ icon('menu') }}<span>Menu</span></button>
   <nav id="nav" aria-label="Navigasi utama">{% for key,label,href,glyph in links %}<a href="{{ href }}"{% if active==key %} class="active" aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}</nav>
-  <a class="nav-status" href="/#status"><i class="status-dot"></i>{% if is_preview %}Mode demo{% else %}Status layanan{% endif %}</a>
+  <div class="account-actions">
+   {% if current_user %}
+   <details class="profile-menu" id="profile-menu">
+    <summary class="profile-trigger" aria-label="Menu akun {{ current_user.username }}">
+     <span class="profile-avatar" aria-hidden="true">{{ current_user.username[0]|upper }}</span>
+     <span class="profile-trigger-name">{{ current_user.username }}</span>
+     <svg class="profile-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+    </summary>
+    <div class="profile-popover">
+     <div class="profile-identity">
+      <span class="profile-avatar" aria-hidden="true">{{ current_user.username[0]|upper }}</span>
+      <div><strong>{{ current_user.username }}</strong><small>{{ 'Administrator' if current_user.role=='admin' else 'Mahasiswa' }}</small>{% if current_user.nim %}<small>NIM {{ current_user.nim }}</small>{% endif %}</div>
+     </div>
+     {% if current_user.role=='admin' %}
+     <a class="profile-item" href="{{ url_for('admin.dashboard') }}">{{ icon('shield') }} Menu Admin</a>
+     {% else %}
+     <a class="profile-item" href="{{ url_for('profile') }}">{{ icon('users') }} Profil Saya</a>
+     <a class="profile-item" href="{{ url_for('directory', section='mahasiswa') }}">{{ icon('cap') }} Menu Mahasiswa</a>
+     <a class="profile-item" href="{{ url_for('directory', section='krs') }}">{{ icon('calendar') }} KRS Saya</a>
+     {% endif %}
+     <form class="profile-logout" method="post" action="{{ url_for('auth.logout') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="profile-item" type="submit"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 17l5-5-5-5m5 5H3m10-8h6a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-6"/></svg> Keluar</button>
+     </form>
+    </div>
+   </details>
+   {% else %}<a class="nav-status" href="{{ url_for('auth.login') }}">Masuk</a>{% endif %}
+  </div>
  </div>
 </header>
-<main id="main">{% block content %}{% endblock %}</main>
+<main id="main">{% with messages=get_flashed_messages(with_categories=true) %}{% if messages %}<div class="shell paksi-flashes" role="status">{% for category,message in messages %}<p class="notice {{ category }}">{{ message }}</p>{% endfor %}</div>{% endif %}{% endwith %}{% block content %}{% endblock %}</main>
 <footer class="site-footer"><div class="shell footer-wrap"><div><a class="footer-brand" href="/">{{ icon('cap') }} PAKSI</a><p>Portal Akademik dan Sistem Informasi</p></div><p>Administrasi Server · Kelompok 03 · 2026<br><span>portal.kel03.lab</span></p><a href="#main" class="back-top">Kembali ke atas {{ icon('up') }}</a></div></footer>
 </body></html>
