@@ -1,0 +1,92 @@
+=== A6 FINAL BACKUP AND RESTORE TEST ===
+2026-12-11T22:09:16+07:00
+=== BACKUP ARCHIVE ===
+srv3-files-20261211-220254.tgz
+=== STORAGE ===
+Filesystem                         Size  Used Avail Use% Mounted on
+/dev/mapper/ubuntu--vg-ubuntu--lv   28G  8.8G   18G  34% /
+/dev/mapper/ubuntu--vg-ubuntu--lv   28G  8.8G   18G  34% /
+=== PRIMARY CHECKSUM ===
+srv3-files-20261211-220254.tgz: OK
+=== SECOND COPY CHECKSUM ===
+srv3-files-20261211-220254.tgz: OK
+=== ARCHIVE COMPARISON ===
+Both archives IDENTICAL
+=== ARCHIVE CONTENT ===
+etc/prometheus/
+etc/prometheus/alertmanager_templates/
+etc/prometheus/alertmanager_templates/README.templates
+etc/prometheus/prometheus.yml
+etc/prometheus/rules/
+etc/prometheus/rules/backup-missing.yml
+etc/prometheus/rules/infra.yml
+etc/prometheus/console_libraries/
+etc/prometheus/console_libraries/README.consoles
+etc/prometheus/prometheus.yml.bak
+etc/prometheus/alertmanager.yml
+etc/prometheus/consoles/
+etc/prometheus/consoles/README.consoles
+etc/prometheus/alertmanager.yml.bak
+etc/grafana/grafana.ini
+etc/grafana/ldap.toml
+etc/grafana/provisioning/
+etc/grafana/provisioning/access-control/
+etc/grafana/provisioning/access-control/sample.yaml
+etc/grafana/provisioning/dashboards/
+etc/grafana/provisioning/dashboards/sample.yaml
+etc/grafana/provisioning/datasources/
+etc/grafana/provisioning/datasources/sample.yaml
+etc/grafana/provisioning/plugins/
+etc/grafana/provisioning/plugins/sample.yaml
+etc/grafana/provisioning/alerting/
+etc/grafana/provisioning/alerting/sample.yaml
+etc/default/prometheus
+etc/default/prometheus-alertmanager
+etc/default/prometheus-node-exporter
+home/alva-ops/projectAkhir_kel3/monitoring/dashboards/
+home/alva-ops/projectAkhir_kel3/monitoring/dashboards/node-exporter-full.json
+=== RESTORE COMPARISON ===
+MATCH | etc/prometheus/prometheus.yml
+MATCH | etc/prometheus/alertmanager.yml
+MATCH | etc/prometheus/rules/infra.yml
+MATCH | etc/prometheus/rules/backup-missing.yml
+MATCH | etc/grafana/grafana.ini
+MATCH | etc/grafana/ldap.toml
+MATCH | etc/default/prometheus
+MATCH | etc/default/prometheus-alertmanager
+MATCH | etc/default/prometheus-node-exporter
+MATCH | home/alva-ops/projectAkhir_kel3/monitoring/dashboards/node-exporter-full.json
+MATCH: 10/10
+FAIL: 0/10
+=== ALERT RULE VALIDATION ===
+Checking /var/tmp/a6-restore-final.yBMYiK/etc/prometheus/rules/infra.yml
+  SUCCESS: 6 rules found
+
+Checking /var/tmp/a6-restore-final.yBMYiK/etc/prometheus/rules/backup-missing.yml
+  SUCCESS: 1 rules found
+
+=== ALERTMANAGER VALIDATION ===
+Checking '/var/tmp/a6-restore-final.yBMYiK/etc/prometheus/alertmanager.yml'  SUCCESS
+Found:
+ - global config
+ - route
+ - 0 inhibit rules
+ - 1 receivers
+ - 0 templates
+
+=== DASHBOARD VALIDATION ===
+Dashboard JSON VALID
+=== MONITORING SERVICES ===
+prometheus: active
+prometheus-alertmanager: active
+prometheus-node-exporter: active
+grafana-server: active
+=== FAILED SERVICES ===
+  UNIT LOAD ACTIVE SUB DESCRIPTION
+
+0 loaded units listed.
+=== BACKUP TIMER ===
+NEXT                            LEFT LAST                        PASSED UNIT         ACTIVATES
+Sat 2026-12-12 02:04:50 WIB 3h 55min Fri 2026-12-11 12:34:40 WIB 7h ago backup.timer backup.service
+
+1 timers listed.

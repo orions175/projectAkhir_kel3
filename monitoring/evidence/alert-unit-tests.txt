@@ -1,0 +1,11 @@
+Fri Dec 11 01:13:37 PM WIB 2026
+promtool, version 2.53.5+ds1 (branch: debian/sid, revision: 2.53.5+ds1-3)
+  build user:       team+pkg-go@tracker.debian.org
+  build date:       20251231-19:01:34
+  go version:       go1.25.0
+  platform:         linux/amd64
+  tags:             unknown
+Unit Testing:  monitoring/tests/infra-test.yml
+  SUCCESS
+
+Exit code: 0

@@ -1,0 +1,94 @@
+
+=== CHECK 1/9 ===
+2026-12-11T22:34:20.894280+07:00
+Target UP: PASS | 3/3
+CPU: PASS | 3/3
+RAM: PASS | 3/3
+Root Disk: PASS | 3/3
+Backup: PASS | 3/3
+Textfile OK: PASS | 3/3
+Systemd OK: PASS | 3/3
+
+=== CHECK 2/9 ===
+2026-12-11T22:34:35.958640+07:00
+Target UP: PASS | 3/3
+CPU: PASS | 3/3
+RAM: PASS | 3/3
+Root Disk: PASS | 3/3
+Backup: PASS | 3/3
+Textfile OK: PASS | 3/3
+Systemd OK: PASS | 3/3
+
+=== CHECK 3/9 ===
+2026-12-11T22:34:51.177452+07:00
+Target UP: PASS | 3/3
+CPU: PASS | 3/3
+RAM: PASS | 3/3
+Root Disk: PASS | 3/3
+Backup: PASS | 3/3
+Textfile OK: PASS | 3/3
+Systemd OK: PASS | 3/3
+
+=== CHECK 4/9 ===
+2026-12-11T22:35:06.212475+07:00
+Target UP: PASS | 3/3
+CPU: PASS | 3/3
+RAM: PASS | 3/3
+Root Disk: PASS | 3/3
+Backup: PASS | 3/3
+Textfile OK: PASS | 3/3
+Systemd OK: PASS | 3/3
+
+=== CHECK 5/9 ===
+2026-12-11T22:35:21.255497+07:00
+Target UP: PASS | 3/3
+CPU: PASS | 3/3
+RAM: PASS | 3/3
+Root Disk: PASS | 3/3
+Backup: PASS | 3/3
+Textfile OK: PASS | 3/3
+Systemd OK: PASS | 3/3
+
+=== CHECK 6/9 ===
+2026-12-11T22:35:36.315209+07:00
+Target UP: PASS | 3/3
+CPU: PASS | 3/3
+RAM: PASS | 3/3
+Root Disk: PASS | 3/3
+Backup: PASS | 3/3
+Textfile OK: PASS | 3/3
+Systemd OK: PASS | 3/3
+
+=== CHECK 7/9 ===
+2026-12-11T22:35:51.354279+07:00
+Target UP: PASS | 3/3
+CPU: PASS | 3/3
+RAM: PASS | 3/3
+Root Disk: PASS | 3/3
+Backup: PASS | 3/3
+Textfile OK: PASS | 3/3
+Systemd OK: PASS | 3/3
+
+=== CHECK 8/9 ===
+2026-12-11T22:36:06.378273+07:00
+Target UP: PASS | 3/3
+CPU: PASS | 3/3
+RAM: PASS | 3/3
+Root Disk: PASS | 3/3
+Backup: PASS | 3/3
+Textfile OK: PASS | 3/3
+Systemd OK: PASS | 3/3
+
+=== CHECK 9/9 ===
+2026-12-11T22:36:21.407135+07:00
+Target UP: PASS | 3/3
+CPU: PASS | 3/3
+RAM: PASS | 3/3
+Root Disk: PASS | 3/3
+Backup: PASS | 3/3
+Textfile OK: PASS | 3/3
+Systemd OK: PASS | 3/3
+
+=== FINAL SUMMARY ===
+PASS: 9/9
+FAIL: 0/9

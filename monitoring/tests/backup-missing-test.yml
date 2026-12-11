@@ -1,0 +1,53 @@
+rule_files:
+  - ../rules/backup-missing.yml
+
+evaluation_interval: 15s
+
+tests:
+  # TEST 1 dan 2: Metrik hilang, sebelum dan sesudah 5 menit
+  - interval: 15s
+    input_series:
+      - series: 'up{instance="test-backup:9100",hostname="sandbox",job="node"}'
+        values: '1+0x24'
+
+    alert_rule_test:
+      - eval_time: 4m
+        alertname: BackupMetricMissing
+        exp_alerts: []
+
+      - eval_time: 6m
+        alertname: BackupMetricMissing
+        exp_alerts:
+          - exp_labels:
+              instance: "test-backup:9100"
+              hostname: "sandbox"
+              job: "node"
+              severity: warning
+            exp_annotations:
+              summary: "Metrik backup tidak tersedia"
+              description: "Server test-backup:9100 UP tetapi metrik backup tidak tersedia selama 5 menit."
+
+  # TEST 3: Server UP dan metrik backup tersedia
+  - interval: 15s
+    input_series:
+      - series: 'up{instance="test-backup:9100",hostname="sandbox",job="node"}'
+        values: '1+0x24'
+
+      - series: 'backup_last_success_timestamp_seconds{instance="test-backup:9100",hostname="sandbox",job="node"}'
+        values: '0+0x24'
+
+    alert_rule_test:
+      - eval_time: 6m
+        alertname: BackupMetricMissing
+        exp_alerts: []
+
+  # TEST 4: Server DOWN
+  - interval: 15s
+    input_series:
+      - series: 'up{instance="test-backup:9100",hostname="sandbox",job="node"}'
+        values: '0+0x24'
+
+    alert_rule_test:
+      - eval_time: 6m
+        alertname: BackupMetricMissing
+        exp_alerts: []

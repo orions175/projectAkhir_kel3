@@ -1,0 +1,39 @@
+=== A6 FIREWALL INTEGRATION TEST ===
+Tanggal: 11 Desember 2026
+Reviewer: Anggota 6 (Alva)
+
+=== UFW STATUS ===
+srv1-infra: inactive
+srv2-app: inactive
+srv3-ops: inactive
+
+=== TEST FROM SRV3-OPS ===
+10.202.210.11:9100 PASS
+10.202.210.12:9100 PASS
+10.202.210.13:9100 PASS
+
+=== TEST FROM WINDOWS ALVA ===
+Source IP: 10.202.210.26
+
+10.202.210.13:3000 True  - PASS
+10.202.210.13:9090 False - PASS
+10.202.210.13:9093 False - PASS
+10.202.210.11:9100 True  - FAIL
+10.202.210.12:9100 True  - FAIL
+
+=== SUMMARY ===
+Total port tests: 8
+PASS: 6
+FAIL: 2
+
+Prometheus dan Alertmanager menggunakan
+bind address localhost.
+
+Node Exporter srv1 dan srv2 masih dapat
+diakses langsung dari laptop anggota.
+
+Firewall belum diterapkan pada ketiga server utama.
+Menunggu koordinasi dengan Anggota 5.
+
+Tidak ada perubahan konfigurasi firewall
+selama pengujian ini.

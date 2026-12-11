@@ -1,0 +1,83 @@
+rule_files:
+  - ../rules/infra.yml
+
+evaluation_interval: 15s
+
+tests:
+  # TEST 1: Disk usage 85%
+  - interval: 15s
+    input_series:
+      - series: 'node_filesystem_size_bytes{instance="test-disk:9100",hostname="sandbox",device="/dev/sda1",mountpoint="/",fstype="ext4"}'
+        values: '1000+0x24'
+
+      - series: 'node_filesystem_avail_bytes{instance="test-disk:9100",hostname="sandbox",device="/dev/sda1",mountpoint="/",fstype="ext4"}'
+        values: '150+0x24'
+
+    alert_rule_test:
+      - eval_time: 4m
+        alertname: DiskUsageHigh
+        exp_alerts: []
+
+      - eval_time: 6m
+        alertname: DiskUsageHigh
+        exp_alerts:
+          - exp_labels:
+              instance: "test-disk:9100"
+              hostname: "sandbox"
+              device: "/dev/sda1"
+              mountpoint: "/"
+              fstype: "ext4"
+              severity: warning
+            exp_annotations:
+              summary: "Penggunaan disk tinggi"
+              description: "Disk test-disk:9100 pada / melebihi 80%."
+
+  # TEST 2: CPU usage 95%
+  - interval: 15s
+    input_series:
+      - series: 'node_cpu_seconds_total{instance="test-cpu:9100",hostname="sandbox",cpu="0",mode="idle"}'
+        values: '0+0.75x64'
+
+      - series: 'node_cpu_seconds_total{instance="test-cpu:9100",hostname="sandbox",cpu="1",mode="idle"}'
+        values: '0+0.75x64'
+
+    alert_rule_test:
+      - eval_time: 5m
+        alertname: CPUHigh
+        exp_alerts: []
+
+      - eval_time: 16m
+        alertname: CPUHigh
+        exp_alerts:
+          - exp_labels:
+              instance: "test-cpu:9100"
+              hostname: "sandbox"
+              severity: warning
+            exp_annotations:
+              summary: "Penggunaan CPU tinggi"
+              description: "CPU test-cpu:9100 melebihi 90% selama 10 menit."
+
+  # TEST 3: Memory usage 95%
+  - interval: 15s
+    input_series:
+      - series: 'node_memory_MemTotal_bytes{instance="test-memory:9100",hostname="sandbox"}'
+        values: '1000+0x24'
+
+      - series: 'node_memory_MemAvailable_bytes{instance="test-memory:9100",hostname="sandbox"}'
+        values: '50+0x24'
+
+    alert_rule_test:
+      - eval_time: 4m
+        alertname: MemoryHigh
+        exp_alerts: []
+
+      - eval_time: 6m
+        alertname: MemoryHigh
+        exp_alerts:
+          - exp_labels:
+              instance: "test-memory:9100"
+              hostname: "sandbox"
+              severity: warning
+            exp_annotations:
+              summary: "Penggunaan RAM tinggi"
+              description: "RAM test-memory:9100 melebihi 90%."
