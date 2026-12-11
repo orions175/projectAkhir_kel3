@@ -108,17 +108,17 @@ ssh -o PubkeyAuthentication=no adm-nama@srv2.kel03.lab    # harus ditolak
 ```bash
 sudo ufw default deny incoming
 sudo ufw default allow outgoing
-sudo ufw allow from 192.168.56.0/24 to any port 22 proto tcp comment 'SSH via ZeroTier'
+sudo ufw allow from 10.202.210.0/24 to any port 22 proto tcp comment 'SSH via ZeroTier'
 sudo ufw allow from 10.0.2.2 to any port 22 proto tcp comment 'Jalur darurat NAT host'
 # lalu tambah per VM (lihat matriks):
-#  srv1: 53 tcp/udp dari subnet; 2049/tcp dari 192.168.56.12; 9100 dari 192.168.56.13
-#  srv2: 80,443 dari subnet; 9100 dari 192.168.56.13
+#  srv1: 53 tcp/udp dari subnet; 2049/tcp dari 10.202.210.12; 9100 dari 10.202.210.13
+#  srv2: 80,443 dari subnet; 9100 dari 10.202.210.13
 #  srv3: 3000 dari subnet; (9090/9093 hanya localhost)
 sudo ufw enable
 sudo ufw status verbose
 ```
 
-Contoh: `sudo ufw allow from 192.168.56.12 to any port 2049 proto tcp comment 'NFS srv2'`. Simpan aturan final sebagai skrip di `hardening/ufw-<host>.sh`.
+Contoh: `sudo ufw allow from 10.202.210.12 to any port 2049 proto tcp comment 'NFS srv2'`. Simpan aturan final sebagai skrip di `hardening/ufw-<host>.sh`.
 
 Keluar (*outgoing*) tetap diizinkan sehingga ZeroTier tetap tersambung. Jika koneksi ZeroTier jatuh ke `RELAY` setelah UFW aktif, coba `sudo ufw allow 9993/udp` dan cek `sudo zerotier-cli peers`.
 
@@ -144,7 +144,7 @@ enabled = true
 mode    = aggressive
 ```
 
-`10.0.2.2` di `ignoreip` agar jalur darurat host tidak ikut terblokir. **Jangan** memasukkan seluruh `192.168.56.0/24`, karena demo ban tidak akan pernah terjadi.
+`10.0.2.2` di `ignoreip` agar jalur darurat host tidak ikut terblokir. **Jangan** memasukkan seluruh `10.202.210.0/24`, karena demo ban tidak akan pernah terjadi.
 
 ```bash
 sudo systemctl enable --now fail2ban
@@ -197,7 +197,7 @@ Lakukan **hanya terhadap server milik kelompok sendiri**.
 
 ```bash
 # dari laptop anggota (via ZeroTier)
-nmap -sS -p- 192.168.56.11 192.168.56.12 192.168.56.13
+nmap -sS -p- 10.202.210.11 10.202.210.12 10.202.210.13
 sudo apt install -y lynis && sudo lynis audit system | tee lynis-<host>.txt
 grep "Hardening index" /var/log/lynis.log
 ```
@@ -245,7 +245,7 @@ Tabel bukti (isi di `docs/hardening.md`):
 
 ## Jebakan Umum
 
-- Mengaktifkan UFW sebelum mengizinkan SSH dari `192.168.56.0/24` dan `10.0.2.2` → terkunci.
+- Mengaktifkan UFW sebelum mengizinkan SSH dari `10.202.210.0/24` dan `10.0.2.2` → terkunci.
 - Tidak memasang timer rollback sebelum mengubah SSH/UFW.
 - File lain di `sshd_config.d/` menimpa pengaturan (nilai pertama menang) → verifikasi dengan `sshd -T`.
 - `ignoreip` terlalu luas sehingga demo ban tidak pernah terjadi.
