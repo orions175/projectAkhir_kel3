@@ -1,9 +1,9 @@
 # Dokumentasi Keamanan dan Hardening Server
 
-**Proyek:** Project Akhir Kelompok 3  
-**Penanggung Jawab:** Anggota 5 — Keamanan dan Hardening  
-**Sistem Operasi Pengujian:** Ubuntu Server 26.04.1 LTS  
-**Tanggal Pengujian:** 5 Desember 2026  
+**Proyek:** Project Akhir Kelompok 3
+**Penanggung Jawab:** Anggota 5 — Keamanan dan Hardening
+**Sistem Operasi Pengujian:** Ubuntu Server 26.04.1 LTS
+**Tanggal Pengujian:** 5–11 Desember 2026
 **Lingkungan Pengujian:** VirtualBox Sandbox
 
 ---
@@ -23,7 +23,8 @@ Komponen keamanan yang diterapkan meliputi SSH hardening, UFW Firewall, Fail2ban
 | Komponen | Keterangan |
 |---|---|
 | Sistem operasi | Ubuntu Server 26.04.1 LTS |
-| Kernel | 7.0.0-44-generic |
+| Kernel awal | 7.0.0-44-generic |
+| Kernel setelah pembaruan | 7.0.0-48-generic |
 | Virtualisasi | Oracle VirtualBox |
 | Network adapter | NAT |
 | IP Ubuntu | 10.0.2.15 |
@@ -114,11 +115,11 @@ sudo ufw default allow outgoing
 Aturan SSH:
 
 ```bash
-sudo ufw allow from 192.168.56.0/24 to any port 22 proto tcp
+sudo ufw allow from 10.202.210.0/24 to any port 22 proto tcp
 sudo ufw allow from 10.0.2.2 to any port 22 proto tcp
 ```
 
-Aturan pertama disiapkan untuk akses melalui jaringan ZeroTier proyek, sedangkan aturan kedua mempertahankan jalur darurat NAT VirtualBox.
+Aturan pertama mengizinkan SSH dari subnet ZeroTier proyek (10.202.210.0/24), sedangkan aturan kedua mempertahankan jalur darurat NAT VirtualBox (10.0.2.2). Pada 11 Desember 2026, aturan lama 192.168.56.0/24 berhasil dihapus setelah koneksi SSH melalui ZeroTier diverifikasi. Konfigurasi akhir UFW mempertahankan kedua aturan SSH tersebut, sebagaimana tercatat dalam hardening/evidence/after/ufw-after-cleanup.txt.
 
 Hasil pengujian:
 
@@ -228,13 +229,13 @@ Hasil tersebut menunjukkan simulasi berhasil dan tidak menemukan paket yang perl
 
 | Indikator | Sebelum | Sesudah |
 |---|---:|---:|
-| Hardening Index | 58 | 63 |
+| Hardening Index | 58 | 68 |
 | Tests performed | 257 | 258 |
 | Firewall terdeteksi | Ya | Ya |
 | Intrusion software terdeteksi | Tidak | Ya |
 | Malware scanner terdeteksi | Tidak | Tidak |
 
-Hardening Index mengalami peningkatan sebesar 5 poin.
+Hardening Index meningkat dari 58 menjadi 68, atau naik 10 poin berdasarkan audit Lynis. Audit lanjutan pada 11 Desember 2026 setelah pembaruan kernel mencatat nilai 68 dengan 258 tests performed. Hasil audit ini tidak menyatakan sistem bebas dari kerentanan.
 
 Peningkatan tersebut merupakan hasil indikator audit Lynis dan bukan persentase keamanan sistem.
 
@@ -251,11 +252,11 @@ Hasil pemindaian:
 | Port | Status | Layanan |
 |---|---|---|
 | 22/tcp | Open | SSH |
-| Port TCP lainnya | Closed | - |
+| 9993/tcp | Open | ZeroTier |
 
-Hasil menunjukkan hanya layanan SSH yang terdeteksi terbuka pada localhost ketika pemindaian dilakukan.
+Pemindaian localhost mendeteksi port 22/tcp (SSH) dan 9993/tcp (ZeroTier) dalam status terbuka. Hasil ini menggambarkan layanan yang terdeteksi pada localhost, bukan bukti bahwa seluruh port tersebut dapat diakses dari jaringan eksternal.
 
-Pemindaian localhost tidak menggantikan pengujian firewall dari perangkat lain melalui jaringan ZeroTier.
+Pemindaian localhost tidak menggantikan pengujian firewall dari perangkat lain melalui jaringan ZeroTier. Pada 11 Desember 2026, pengujian dari Windows menggunakan Test-NetConnection ke 10.202.210.162 port 22 akhirnya menghasilkan TcpTestSucceeded: True pada pengujian lanjutan setelah VM dinyalakan.
 
 ## 6. Prosedur Perubahan Aman
 
@@ -292,7 +293,11 @@ hardening/
 │       ├── sysctl-after.txt
 │       ├── unattended-upgrades-after.txt
 │       ├── nmap-after.txt
-│       └── lynis-after.txt
+│       ├── lynis-after.txt
+│       ├── lynis-after-reboot.log
+│       ├── lynis-report-after-reboot.dat
+│       ├── system-status-after-reboot.txt
+│       └── ufw-after-cleanup.txt
 ```
 
 ## 8. Keterbatasan Pengujian dan Tindak Lanjut
@@ -317,6 +322,6 @@ Penerapan hardening pada VM sandbox berhasil dilakukan melalui konfigurasi SSH, 
 
 Pengujian membuktikan bahwa autentikasi SSH menggunakan public key berhasil, autentikasi password ditolak, firewall aktif dengan kebijakan deny incoming, Fail2ban menjalankan jail SSH, dan parameter Sysctl berhasil diterapkan.
 
-Audit Lynis menunjukkan peningkatan Hardening Index dari 58 menjadi 63.
+Audit Lynis menunjukkan peningkatan Hardening Index dari 58 menjadi 68.
 
 Hasil ini menjadi dasar konfigurasi keamanan untuk penerapan lebih lanjut pada srv1, srv2, dan srv3 sesuai matriks firewall serta kebutuhan layanan dalam rancangan proyek Kelompok 3.

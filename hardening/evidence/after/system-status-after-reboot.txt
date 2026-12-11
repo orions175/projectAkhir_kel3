@@ -1,0 +1,59 @@
+=== DATE ===
+Fri Dec 11 06:52:09 AM UTC 2026
+=== KERNEL ===
+7.0.0-48-generic
+=== SERVICES ===
+active
+active
+active
+=== ZEROTIER NETWORK ===
+200 info 2e5ff04426 1.16.2 ONLINE
+200 listnetworks <nwid> <name> <mac> <status> <type> <dev> <ZT assigned ips>
+200 listnetworks 8d1c312afa59d589 kel03-lab 8a:fb:06:0a:6e:17 OK PRIVATE ztu7tgr73t 10.202.210.162/24
+=== FAIL2BAN ===
+Status for the jail: sshd
+|- Filter
+|  |- Currently failed:	0
+|  |- Total failed:	0
+|  `- Journal matches:	_SYSTEMD_UNIT=ssh.service + _COMM=sshd
+`- Actions
+   |- Currently banned:	0
+   |- Total banned:	1
+   `- Banned IP list:
+=== UFW ===
+Status: active
+Logging: on (low)
+Default: deny (incoming), allow (outgoing), disabled (routed)
+New profiles: skip
+
+To                         Action      From
+--                         ------      ----
+22/tcp                     ALLOW IN    192.168.56.0/24            # SSH via ZeroTier
+22/tcp                     ALLOW IN    10.0.2.2                   # Emergency SSH from VirtualBox NAT
+22/tcp                     ALLOW IN    10.202.210.0/24            # SSH via ZeroTier
+
+=== LISTENING PORTS ===
+Netid State  Recv-Q Send-Q                                Local Address:Port  Peer Address:PortProcess
+udp   UNCONN 0      0                                  10.0.2.15%enp0s3:9993       0.0.0.0:*    users:(("zerotier-one",pid=1043,fd=15))
+udp   UNCONN 0      0                                  10.0.2.15%enp0s3:22387      0.0.0.0:*    users:(("zerotier-one",pid=1043,fd=17))
+udp   UNCONN 0      0                                        127.0.0.54:53         0.0.0.0:*    users:(("systemd-resolve",pid=565,fd=18))
+udp   UNCONN 0      0                                     127.0.0.53%lo:53         0.0.0.0:*    users:(("systemd-resolve",pid=565,fd=16))
+udp   UNCONN 0      0                                  10.0.2.15%enp0s3:68         0.0.0.0:*    users:(("systemd-network",pid=877,fd=30))
+udp   UNCONN 0      0                                  10.0.2.15%enp0s3:39120      0.0.0.0:*    users:(("zerotier-one",pid=1043,fd=18))
+udp   UNCONN 0      0                                         127.0.0.1:323        0.0.0.0:*    users:(("chronyd",pid=1103,fd=4))
+udp   UNCONN 0      0      [fd17:625c:f037:2:a00:27ff:fe96:4c35]%enp0s3:9993          [::]:*    users:(("zerotier-one",pid=1043,fd=19))
+udp   UNCONN 0      0      [fd17:625c:f037:2:a00:27ff:fe96:4c35]%enp0s3:22387         [::]:*    users:(("zerotier-one",pid=1043,fd=20))
+udp   UNCONN 0      0      [fd17:625c:f037:2:a00:27ff:fe96:4c35]%enp0s3:39120         [::]:*    users:(("zerotier-one",pid=1043,fd=21))
+udp   UNCONN 0      0                                             [::1]:323           [::]:*    users:(("chronyd",pid=1103,fd=5))
+tcp   LISTEN 0      4096                                        0.0.0.0:22         0.0.0.0:*    users:(("sshd",pid=1066,fd=3),("systemd",pid=1,fd=105))
+tcp   LISTEN 0      4096                                  127.0.0.53%lo:53         0.0.0.0:*    users:(("systemd-resolve",pid=565,fd=17))
+tcp   LISTEN 0      4096                                     127.0.0.54:53         0.0.0.0:*    users:(("systemd-resolve",pid=565,fd=19))
+tcp   LISTEN 0      5                                           0.0.0.0:9993       0.0.0.0:*    users:(("zerotier-one",pid=1043,fd=7))
+tcp   LISTEN 0      4096                                           [::]:22            [::]:*    users:(("sshd",pid=1066,fd=4),("systemd",pid=1,fd=106))
+tcp   LISTEN 0      5                                                 *:9993             *:*    users:(("zerotier-one",pid=1043,fd=8))
+=== IP ADDRESS ===
+lo               UNKNOWN        127.0.0.1/8 ::1/128
+enp0s3           UP             10.0.2.15/24 metric 100 fd17:625c:f037:2:a00:27ff:fe96:4c35/64 fe80::a00:27ff:fe96:4c35/64
+ztu7tgr73t       UNKNOWN        10.202.210.162/24 fe80::88fb:6ff:fe0a:6e17/64
+=== LYNIS RESULT ===
+hardening_index=68

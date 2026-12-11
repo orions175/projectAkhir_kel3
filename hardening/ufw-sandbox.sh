@@ -36,6 +36,7 @@ systemctl is-active --quiet ssh ||
     die "Layanan SSH tidak aktif."
 
 # 3. Pastikan administrator memiliki SSH Key dan grup yang benar.
+getent passwd "$ADMIN_USER" >/dev/null || die "Akun administrator tidak ditemukan."
 ADMIN_HOME="$(getent passwd "$ADMIN_USER" | cut -d: -f6)"
 
 [[ -s "$ADMIN_HOME/.ssh/authorized_keys" ]] ||
@@ -45,12 +46,15 @@ id -nG "$ADMIN_USER" | tr ' ' '\n' | grep -qx sshusers ||
     die "Administrator belum menjadi anggota sshusers."
 
 # 4. Pastikan timer rollback belum aktif.
-if ! systemctl is-active --quiet rollback-ufw.timer; then
-    systemd-run \
-      --on-active=10m \
-      --unit=rollback-ufw \
-      /usr/sbin/ufw disable
+if systemctl is-active --quiet rollback-ufw.timer; then
+    die "Timer rollback-ufw.timer sudah aktif. Periksa timer lama sebelum melanjutkan."
 fi
+
+# Siapkan rollback otomatis setelah 10 menit.
+systemd-run \
+    --on-active=10m \
+    --unit=rollback-ufw \
+    /usr/sbin/ufw disable
 
 log "Rollback otomatis 10 menit telah disiapkan."
 
@@ -59,7 +63,7 @@ ufw default deny incoming
 ufw default allow outgoing
 
 # 6. Izinkan SSH melalui ZeroTier.
-ufw allow from 192.168.56.0/24 \
+ufw allow from 10.202.210.0/24 \
     to any port 22 proto tcp \
     comment 'SSH via ZeroTier'
 
