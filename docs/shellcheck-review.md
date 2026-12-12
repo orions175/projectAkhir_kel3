@@ -83,7 +83,7 @@ dengan Anggota 4.
 Anggota 6 tidak mengubah script anggota lain
 tanpa koordinasi.
 
-Status penyelesaian temuan: menunggu konfirmasi.
+Status penyelesaian temuan: telah ditindaklanjuti oleh Anggota 4.
 
 ## 7. Evidence
 
@@ -95,11 +95,12 @@ Status penyelesaian temuan: menunggu konfirmasi.
 Sebanyak 12 dari 15 script lolos ShellCheck
 tanpa temuan.
 
-Empat temuan severity info masih tersedia
-pada tiga script backup.
+Pada pengujian sebelumnya ditemukan empat temuan
+severity info pada tiga script backup.
 
 ShellCheck merupakan analisis statis dan tidak
 menjamin seluruh logika script bebas kesalahan.
 
-Review telah dilakukan, sedangkan penyelesaian
-temuan memerlukan tindak lanjut pemilik script.
+Review telah dilakukan oleh Anggota 6.
+Anggota 4 telah mengonfirmasi tindak lanjut temuan.
+Hasil pengujian ulang belum diverifikasi secara independen oleh A6.

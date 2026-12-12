@@ -126,7 +126,7 @@ monitoring/evidence/backup-restore-test.txt
 
 - Database aktif Grafana belum dicadangkan.
 - Histori metrik Prometheus belum dicadangkan.
-- Salinan off-host belum diverifikasi.
+- Pada pengujian awal, salinan off-host belum diverifikasi. Verifikasi selanjutnya dikonfirmasi oleh A4.
 - Pengujian restore terbatas pada file konfigurasi.
 - Pengujian disaster recovery penuh belum dilakukan.
 
@@ -191,5 +191,17 @@ identik dengan konfigurasi aktif.
 Backup utama dan salinan kedua masih berada
 pada filesystem yang sama.
 
-Verifikasi salinan off-host masih menunggu
-konfirmasi Anggota 4.
+Verifikasi salinan backup off-host telah dilakukan
+dan dikonfirmasi oleh Anggota 4.
+
+## Status Final Backup Off-Host
+
+Tanggal pembaruan: 12 Desember 2026.
+
+- Backup konfigurasi monitoring telah berhasil dibuat.
+- Pengujian checksum dan restore konfigurasi oleh A6 berhasil.
+- Verifikasi backup off-host telah dikonfirmasi oleh A4.
+- Bukti pengujian off-host dikelola oleh Anggota 4.
+
+Anggota 6 tidak melakukan pengujian ulang off-host
+secara independen.

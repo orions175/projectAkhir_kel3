@@ -288,7 +288,7 @@ Temuan tersisa berada pada tiga script backup
 milik Anggota 4.
 
 Review selesai dilakukan. Penyelesaian temuan
-masih menunggu koordinasi dengan Anggota 4.
+telah ditindaklanjuti oleh Anggota 4.
 
 Dokumentasi: docs/shellcheck-review.md
 
@@ -334,7 +334,7 @@ identik dan 7/7 alert rules valid tanpa menimpa
 konfigurasi aktif.
 
 Kedua salinan berada pada filesystem yang sama.
-Salinan off-host masih menunggu verifikasi Anggota 4.
+Verifikasi salinan off-host telah dikonfirmasi oleh Anggota 4.
 
 Backup ulang setelah penambahan rule ketujuh
 berhasil dilakukan pada 11 Desember 2026 pukul
@@ -365,23 +365,31 @@ Hasil pengujian tanggal 11 Desember 2026:
 Dashboard berhasil diimport ulang menggunakan
 salinan JSON tanpa menimpa dashboard utama.
 
-UFW pada ketiga server utama masih inactive.
-Pembatasan akses Node Exporter menunggu A5.
+Pada saat pengujian awal, UFW ketiga server masih inactive.
+Finalisasi pembatasan akses Node Exporter merupakan tanggung jawab A5.
 
 Idempotensi Ansible dibuktikan pada sandbox,
 bukan melalui eksekusi penuh pada server utama.
 
 Dokumentasi: docs/integration-testing.md
 
-## 16. Pekerjaan Tersisa
+## 16. Status Final Anggota 6
 
-- Verifikasi backup off-host bersama Anggota 4.
-- Tindak lanjut empat temuan ShellCheck bersama Anggota 4.
-- Penerapan firewall dan pengujian ulang bersama Anggota 5.
-- Commit, push, dan pull request Anggota-6.
+- Implementasi monitoring dan alerting: selesai.
+- Pengujian tujuh alert: selesai, termasuk pengujian sintetis.
+- Export dan restore dashboard: selesai.
+- Ansible idempotency pada sandbox: PASS.
+- Backup dan restore konfigurasi monitoring: PASS.
+- Backup off-host: dikonfirmasi oleh A4.
+- Tindak lanjut ShellCheck: dikonfirmasi oleh A4.
+- Penerapan firewall: tanggung jawab A5.
+- Pull Request #7: telah dibuat, menunggu finalisasi dan review.
+- Persiapan demo dan Q&A: tahap berikutnya.
 
 Hasil review ShellCheck telah disampaikan kepada A4.
 
 Monitoring berfungsi berdasarkan pengujian terakhir.
-Finalisasi keamanan dan backup off-host masih
-memerlukan koordinasi antaranggota.
+Implementasi utama Anggota 6 telah diselesaikan.
+Penerapan firewall tidak dilakukan oleh Anggota 6.
+Pengujian ulang setelah perubahan firewall belum dilakukan.
+Konfirmasi tindak lanjut A4 belum diverifikasi ulang oleh A6.

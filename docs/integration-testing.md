@@ -119,7 +119,7 @@ bukan pemulihan seluruh database Grafana.
 
 ## 7. Firewall Integration Test
 
-Status UFW ketiga server utama: inactive.
+Status UFW ketiga server utama saat pengujian awal: inactive.
 
 | Pengujian | Hasil |
 |---|---|
@@ -139,7 +139,7 @@ bind address localhost.
 
 Pembatasan akses Node Exporter belum diterapkan.
 
-Status: menunggu penerapan firewall oleh Anggota 5.
+Status saat pengujian awal: firewall belum diterapkan. Finalisasi firewall merupakan tanggung jawab Anggota 5.
 
 Tidak dilakukan perubahan firewall oleh Anggota 6.
 
@@ -183,9 +183,9 @@ tambahan dari pengujian melalui laptop Alva.
 
 ## 10. Tindak Lanjut
 
-- Penerapan firewall dan pengujian ulang bersama A5.
-- Verifikasi backup off-host bersama A4.
-- Tindak lanjut empat temuan ShellCheck bersama A4.
+- Penerapan firewall merupakan tanggung jawab A5.
+- Verifikasi backup off-host telah dikonfirmasi oleh A4.
+- Tindak lanjut temuan ShellCheck telah dikonfirmasi oleh A4.
 
 Hasil review ShellCheck telah disampaikan kepada A4.
 
@@ -197,9 +197,12 @@ Grafana, dan konektivitas Ansible berhasil diuji.
 Dashboard dapat menampilkan metrik ketiga server
 dan berhasil dipulihkan melalui import JSON.
 
-Monitoring berfungsi, tetapi finalisasi keamanan
-firewall dan backup off-host masih memerlukan
-koordinasi antaranggota.
+Monitoring berfungsi berdasarkan hasil pengujian terakhir.
+Verifikasi backup off-host telah dikonfirmasi oleh A4.
+Penerapan firewall merupakan tanggung jawab A5
+dan berada di luar lingkup implementasi A6.
+Hasil pengujian firewall awal tetap 6 PASS dan 2 FAIL.
+Belum dilakukan pengujian ulang setelah penerapan firewall.
 
 Pengujian kestabilan jangka pendek berhasil,
 namun tidak menjamin ketersediaan jangka panjang.
