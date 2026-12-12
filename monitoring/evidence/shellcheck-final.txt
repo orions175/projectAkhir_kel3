@@ -1,0 +1,86 @@
+=== A6 FINAL SHELLCHECK REVIEW ===
+2026-12-11T22:13:46+07:00
+=== REVIEWED COMMIT ===
+bb0d7f8d97d47dffa18d6f3d939b1fb1808bf156
+=== SHELLCHECK VERSION ===
+ShellCheck - shell script analysis tool
+version: 0.11.0
+license: GNU General Public License, version 3
+website: https://www.shellcheck.net
+
+=== backup/backup.sh ===
+RESULT: PASS
+
+=== backup/install-backup.sh ===
+RESULT: PASS
+
+=== backup/pull-ke3.sh ===
+
+In backup/pull-ke3.sh line 12:
+  latest="$(ls -1t "$OUT/$host"/*.sha256 2>/dev/null | head -n1 || true)"
+            ^-- SC2012 (info): Use find instead of ls to better handle non-alphanumeric filenames.
+
+For more information:
+  https://www.shellcheck.net/wiki/SC2012 -- Use find instead of ls to better ...
+RESULT: FINDINGS
+
+=== backup/restore-live.sh ===
+
+In backup/restore-live.sh line 14:
+sudo -u postgres psql -d portal < db/grants.sql >/dev/null   # stdin: postgres tak perlu akses ke home
+                                ^-- SC2024 (info): sudo doesn't affect redirects. Use sudo cat file | ..
+
+For more information:
+  https://www.shellcheck.net/wiki/SC2024 -- sudo doesn't affect redirects. Us...
+RESULT: FINDINGS
+
+=== backup/restore-test.sh ===
+
+In backup/restore-test.sh line 5:
+DUMP="${1:-$(ls -1t /var/backups/proyek/srv2-portal-*.dump | head -n1)}"
+             ^-- SC2012 (info): Use find instead of ls to better handle non-alphanumeric filenames.
+
+
+In backup/restore-test.sh line 6:
+SUM="$(ls -1t "$(dirname "$DUMP")"/srv2-*.sha256 | head -n1)"
+       ^-- SC2012 (info): Use find instead of ls to better handle non-alphanumeric filenames.
+
+For more information:
+  https://www.shellcheck.net/wiki/SC2012 -- Use find instead of ls to better ...
+RESULT: FINDINGS
+
+=== backup/srv3-prune.sh ===
+RESULT: PASS
+
+=== backup/srv3-setup-receiver.sh ===
+RESULT: PASS
+
+=== bootstrap/00-base.sh ===
+RESULT: PASS
+
+=== bootstrap/10-zerotier.sh ===
+RESULT: PASS
+
+=== bootstrap/20-users.sh ===
+RESULT: PASS
+
+=== hardening/fail2ban-sandbox.sh ===
+RESULT: PASS
+
+=== hardening/harden.sh ===
+RESULT: PASS
+
+=== hardening/sysctl-sandbox.sh ===
+RESULT: PASS
+
+=== hardening/ufw-sandbox.sh ===
+RESULT: PASS
+
+=== hardening/unattended-upgrades-sandbox.sh ===
+RESULT: PASS
+
+=== FINAL SUMMARY ===
+TOTAL: 15
+PASS: 12
+SCRIPTS WITH FINDINGS: 3
+TOOL ERRORS: 0

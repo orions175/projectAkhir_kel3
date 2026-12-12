@@ -1,0 +1,58 @@
+=== A6 LIVE ALERT CLEANUP ===
+2026-12-11T21:36:06+07:00
+=== CONFIG RESTORE ===
+Original configuration restored
+=== CONFIG VALIDATION ===
+Checking /etc/prometheus/prometheus.yml
+  SUCCESS: 2 rule files found
+ SUCCESS: /etc/prometheus/prometheus.yml is valid prometheus config file syntax
+
+Checking /etc/prometheus/rules/backup-missing.yml
+  SUCCESS: 1 rules found
+
+Checking /etc/prometheus/rules/infra.yml
+  SUCCESS: 6 rules found
+
+=== PROMETHEUS TARGETS ===
+{'hostname': 'srv2-app', 'instance': '10.202.210.12:9100', 'job': 'node'} down
+{'hostname': 'srv3-ops', 'instance': '10.202.210.13:9100', 'job': 'node'} up
+{'hostname': 'srv1-infra', 'instance': '10.202.210.11:9100', 'job': 'node'} up
+{'instance': '127.0.0.1:9090', 'job': 'prometheus'} up
+=== PROMETHEUS ALERTS ===
+{
+    "status": "success",
+    "data": {
+        "alerts": [
+            {
+                "labels": {
+                    "alertname": "InstanceDown",
+                    "hostname": "srv2-app",
+                    "instance": "10.202.210.12:9100",
+                    "job": "node",
+                    "severity": "critical"
+                },
+                "annotations": {
+                    "description": "Target tidak dapat diakses selama 2 menit.",
+                    "summary": "Instance 10.202.210.12:9100 DOWN"
+                },
+                "state": "firing",
+                "activeAt": "2026-12-11T14:31:18.021300419Z",
+                "value": "0e+00"
+            }
+        ]
+    }
+}
+=== ALERTMANAGER ===
+Alertname     Starts At                Summary                           State
+InstanceDown  2026-12-11 14:33:18 UTC  Instance 10.202.210.12:9100 DOWN  active
+=== MONITORING SERVICES ===
+prometheus: active
+prometheus-alertmanager: active
+prometheus-node-exporter: active
+grafana-server: active
+=== SYNTHETIC EXPORTER PORT ===
+State Recv-Q Send-Q Local Address:Port Peer Address:PortProcess
+=== FAILED SERVICES ===
+  UNIT LOAD ACTIVE SUB DESCRIPTION
+
+0 loaded units listed.

@@ -1,0 +1,71 @@
+=== SHELLCHECK REVIEW ANGGOTA 6 ===
+Thu Dec 10 11:30:48 PM WIB 2026
+cb83836a0b44a5d677f010fc6c56c041344bdb60
+ShellCheck - shell script analysis tool
+version: 0.11.0
+license: GNU General Public License, version 3
+website: https://www.shellcheck.net
+
+=== bootstrap ===
+Exit code: 0
+
+=== backup ===
+
+In backup/pull-ke3.sh line 12:
+  latest="$(ls -1t "$OUT/$host"/*.sha256 2>/dev/null | head -n1 || true)"
+            ^-- SC2012 (info): Use find instead of ls to better handle non-alphanumeric filenames.
+
+
+In backup/restore-live.sh line 14:
+sudo -u postgres psql -d portal < db/grants.sql >/dev/null   # stdin: postgres tak perlu akses ke home
+                                ^-- SC2024 (info): sudo doesn't affect redirects. Use sudo cat file | ..
+
+
+In backup/restore-test.sh line 5:
+DUMP="${1:-$(ls -1t /var/backups/proyek/srv2-portal-*.dump | head -n1)}"
+             ^-- SC2012 (info): Use find instead of ls to better handle non-alphanumeric filenames.
+
+
+In backup/restore-test.sh line 6:
+SUM="$(ls -1t "$(dirname "$DUMP")"/srv2-*.sha256 | head -n1)"
+       ^-- SC2012 (info): Use find instead of ls to better handle non-alphanumeric filenames.
+
+For more information:
+  https://www.shellcheck.net/wiki/SC2012 -- Use find instead of ls to better ...
+  https://www.shellcheck.net/wiki/SC2024 -- sudo doesn't affect redirects. Us...
+Exit code: 1
+
+=== hardening ===
+Exit code: 0
+
+=== STRICT MODE ===
+--- bootstrap/00-base.sh ---
+2:set -euo pipefail
+--- bootstrap/10-zerotier.sh ---
+2:set -euo pipefail
+--- bootstrap/20-users.sh ---
+2:set -euo pipefail
+--- backup/backup.sh ---
+3:set -euo pipefail
+--- backup/install-backup.sh ---
+4:set -euo pipefail
+--- backup/pull-ke3.sh ---
+4:set -euo pipefail
+--- backup/restore-live.sh ---
+4:set -euo pipefail
+--- backup/restore-test.sh ---
+4:set -euo pipefail
+--- backup/srv3-prune.sh ---
+4:set -euo pipefail
+--- backup/srv3-setup-receiver.sh ---
+4:set -euo pipefail
+--- hardening/fail2ban-sandbox.sh ---
+2:set -Eeuo pipefail
+--- hardening/harden.sh ---
+2:set -Eeuo pipefail
+--- hardening/sysctl-sandbox.sh ---
+2:set -Eeuo pipefail
+--- hardening/ufw-sandbox.sh ---
+2:set -Eeuo pipefail
+--- hardening/unattended-upgrades-sandbox.sh ---
+2:set -Eeuo pipefail

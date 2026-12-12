@@ -1,0 +1,9 @@
+# Konfigurasi backup monitoring srv3-ops
+# Sesuaikan lokasi dashboard dengan lokasi repository.
+
+HOST_TAG=srv3
+PATHS="/etc/prometheus /etc/grafana/grafana.ini /etc/grafana/ldap.toml /etc/grafana/provisioning /etc/default/prometheus /etc/default/prometheus-alertmanager /etc/default/prometheus-node-exporter /home/alva-ops/projectAkhir_kel3/monitoring/dashboards"
+PRE_HOOK=""
+REMOTE="/srv/backup/srv3/"
+RSYNC_EXTRA="--chown=backup:backup"
+KEEP_DAYS=14

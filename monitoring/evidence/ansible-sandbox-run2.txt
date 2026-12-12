@@ -1,0 +1,38 @@
+
+PLAY [Baseline semua server Kelompok 3] ****************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [sandbox-dimas]
+
+TASK [Atur zona waktu Asia/Jakarta] ********************************************
+ok: [sandbox-dimas]
+
+TASK [Instal paket dasar] ******************************************************
+ok: [sandbox-dimas]
+
+TASK [Periksa file konfigurasi Node Exporter] **********************************
+ok: [sandbox-dimas]
+
+TASK [Buat direktori textfile collector] ***************************************
+ok: [sandbox-dimas]
+
+TASK [Konfigurasi argumen Node Exporter] ***************************************
+ok: [sandbox-dimas]
+
+TASK [Pastikan Node Exporter aktif] ********************************************
+ok: [sandbox-dimas]
+
+TASK [Informasi simulasi Node Exporter] ****************************************
+skipping: [sandbox-dimas]
+
+TASK [Pastikan Chrony aktif] ***************************************************
+ok: [sandbox-dimas]
+
+TASK [Terapkan sysctl hardening] ***********************************************
+[WARNING]: Deprecation warnings can be disabled by setting `deprecation_warnings=False` in ansible.cfg.
+[DEPRECATION WARNING]: Importing 'to_native' from 'ansible.module_utils._text' is deprecated. This feature will be removed from ansible-core version 2.24. Use ansible.module_utils.common.text.converters instead.
+ok: [sandbox-dimas] => (item={'key': 'net.ipv4.tcp_syncookies', 'value': '1'})
+ok: [sandbox-dimas] => (item={'key': 'net.ipv4.conf.all.accept_redirects', 'value': '0'})
+
+PLAY RECAP *********************************************************************
+sandbox-dimas              : ok=9    changed=0    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0

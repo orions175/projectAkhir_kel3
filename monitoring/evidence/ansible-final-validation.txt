@@ -1,0 +1,66 @@
+=== A6 FINAL ANSIBLE VALIDATION ===
+2026-12-11T23:06:27+07:00
+=== ANSIBLE VERSION ===
+ansible [core 2.20.1]
+  config file = /home/alva-ops/projectAkhir_kel3/ansible/ansible.cfg
+  configured module search path = ['/home/alva-ops/.ansible/plugins/modules', '/usr/share/ansible/plugins/modules']
+  ansible python module location = /usr/lib/python3/dist-packages/ansible
+  ansible collection location = /home/alva-ops/.ansible/collections:/usr/share/ansible/collections
+  executable location = /usr/bin/ansible
+  python version = 3.14.4 (main, Aug 20 2026, 10:41:58) [GCC 15.2.0] (/usr/bin/python3)
+  jinja version = 3.1.6
+  pyyaml version = 6.0.3 (with libyaml v0.2.5)
+=== INVENTORY ===
+@all:
+  |--@ungrouped:
+  |--@infra:
+  |  |--srv1-infra
+  |--@app:
+  |  |--srv2-app
+  |--@ops:
+  |  |--srv3-ops
+=== SYNTAX CHECK ===
+
+playbook: playbooks/baseline.yml
+=== TARGET HOSTS ===
+
+playbook: playbooks/baseline.yml
+
+  play #1 (all): Baseline semua server Kelompok 3	TAGS: []
+    pattern: ['all']
+    hosts (3):
+      srv3-ops
+      srv2-app
+      srv1-infra
+=== CONNECTIVITY ===
+srv2-app | SUCCESS => {
+    "ansible_facts": {
+        "discovered_interpreter_python": "/usr/bin/python3.14"
+    },
+    "changed": false,
+    "ping": "pong"
+}
+srv3-ops | SUCCESS => {
+    "ansible_facts": {
+        "discovered_interpreter_python": "/usr/bin/python3.14"
+    },
+    "changed": false,
+    "ping": "pong"
+}
+srv1-infra | SUCCESS => {
+    "ansible_facts": {
+        "discovered_interpreter_python": "/usr/bin/python3.14"
+    },
+    "changed": false,
+    "ping": "pong"
+}
+=== SANDBOX IDEMPOTENCY EVIDENCE ===
+changed: [sandbox-dimas]
+
+PLAY RECAP *********************************************************************
+sandbox-dimas              : ok=10   changed=5    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0
+
+ok: [sandbox-dimas] => (item={'key': 'net.ipv4.conf.all.accept_redirects', 'value': '0'})
+
+PLAY RECAP *********************************************************************
+sandbox-dimas              : ok=9    changed=0    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0

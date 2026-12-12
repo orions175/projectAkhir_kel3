@@ -1,0 +1,51 @@
+=== RESTORE TEST ===
+2026-12-11T20:32:01+07:00
+Archive: /srv/backup/srv3/srv3-files-20261211-202746.tgz
+Restore directory: /var/tmp/a6-restore-test.CHGPXo
+=== HASIL EKSTRAKSI ===
+/var/tmp/a6-restore-test.CHGPXo/home/alva-ops/projectAkhir_kel3/monitoring/dashboards/node-exporter-full.json
+/var/tmp/a6-restore-test.CHGPXo/etc/prometheus/alertmanager_templates/README.templates
+/var/tmp/a6-restore-test.CHGPXo/etc/prometheus/prometheus.yml
+/var/tmp/a6-restore-test.CHGPXo/etc/prometheus/rules/infra.yml
+/var/tmp/a6-restore-test.CHGPXo/etc/prometheus/console_libraries/README.consoles
+/var/tmp/a6-restore-test.CHGPXo/etc/prometheus/prometheus.yml.bak
+/var/tmp/a6-restore-test.CHGPXo/etc/prometheus/alertmanager.yml
+/var/tmp/a6-restore-test.CHGPXo/etc/prometheus/consoles/README.consoles
+/var/tmp/a6-restore-test.CHGPXo/etc/prometheus/alertmanager.yml.bak
+/var/tmp/a6-restore-test.CHGPXo/etc/default/prometheus
+/var/tmp/a6-restore-test.CHGPXo/etc/default/prometheus-node-exporter
+/var/tmp/a6-restore-test.CHGPXo/etc/default/prometheus-alertmanager
+/var/tmp/a6-restore-test.CHGPXo/etc/grafana/provisioning/access-control/sample.yaml
+/var/tmp/a6-restore-test.CHGPXo/etc/grafana/provisioning/dashboards/sample.yaml
+/var/tmp/a6-restore-test.CHGPXo/etc/grafana/provisioning/datasources/sample.yaml
+/var/tmp/a6-restore-test.CHGPXo/etc/grafana/provisioning/plugins/sample.yaml
+/var/tmp/a6-restore-test.CHGPXo/etc/grafana/provisioning/alerting/sample.yaml
+/var/tmp/a6-restore-test.CHGPXo/etc/grafana/ldap.toml
+/var/tmp/a6-restore-test.CHGPXo/etc/grafana/grafana.ini
+=== VERIFIKASI FILE ===
+[OK] etc/prometheus/prometheus.yml - identik
+[OK] etc/prometheus/alertmanager.yml - identik
+[OK] etc/prometheus/rules/infra.yml - identik
+[OK] etc/grafana/grafana.ini - identik
+[OK] etc/grafana/ldap.toml - identik
+[OK] etc/default/prometheus - identik
+[OK] etc/default/prometheus-alertmanager - identik
+[OK] etc/default/prometheus-node-exporter - identik
+[OK] home/alva-ops/projectAkhir_kel3/monitoring/dashboards/node-exporter-full.json - identik
+=== VALIDASI ALERT RULES ===
+Checking /var/tmp/a6-restore-test.CHGPXo/etc/prometheus/rules/infra.yml
+  SUCCESS: 6 rules found
+
+=== VALIDASI ALERTMANAGER ===
+Checking '/var/tmp/a6-restore-test.CHGPXo/etc/prometheus/alertmanager.yml'  SUCCESS
+Found:
+ - global config
+ - route
+ - 0 inhibit rules
+ - 1 receivers
+ - 0 templates
+
+=== VALIDASI DASHBOARD JSON ===
+Dashboard JSON valid
+=== RESTORE TEST SUCCESS ===
+Restore directory: /var/tmp/a6-restore-test.CHGPXo

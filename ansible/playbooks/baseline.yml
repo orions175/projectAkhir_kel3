@@ -1,0 +1,85 @@
+---
+- name: Baseline semua server Kelompok 3
+  hosts: all
+  become: true
+
+  tasks:
+    - name: Atur zona waktu Asia/Jakarta
+      community.general.timezone:
+        name: Asia/Jakarta
+
+    - name: Instal paket dasar
+      ansible.builtin.apt:
+        name:
+          - chrony
+          - curl
+          - vim
+          - rsync
+          - prometheus-node-exporter
+        state: present
+        update_cache: true
+        cache_valid_time: 3600
+        install_recommends: false
+
+    - name: Periksa file konfigurasi Node Exporter
+      ansible.builtin.stat:
+        path: /etc/default/prometheus-node-exporter
+      register: node_exporter_config
+
+    - name: Konfigurasi Node Exporter
+      when: not ansible_check_mode or node_exporter_config.stat.exists
+      block:
+        - name: Buat direktori textfile collector
+          ansible.builtin.file:
+            path: /var/lib/prometheus/node-exporter
+            state: directory
+            owner: prometheus
+            group: prometheus
+            mode: "0755"
+
+        - name: Konfigurasi argumen Node Exporter
+          ansible.builtin.lineinfile:
+            path: /etc/default/prometheus-node-exporter
+            regexp: '^ARGS='
+            line: 'ARGS="--collector.systemd --collector.textfile.directory=/var/lib/prometheus/node-exporter"'
+            backup: true
+          notify: Restart node_exporter
+
+        - name: Pastikan Node Exporter aktif
+          ansible.builtin.systemd:
+            name: prometheus-node-exporter
+            enabled: true
+            state: started
+
+    - name: Informasi simulasi Node Exporter
+      ansible.builtin.debug:
+        msg: "Konfigurasi Node Exporter dilewati karena paket belum terpasang dalam check mode."
+      when:
+        - ansible_check_mode
+        - not node_exporter_config.stat.exists
+
+    - name: Pastikan Chrony aktif
+      ansible.builtin.systemd:
+        name: chrony
+        enabled: true
+        state: started
+
+    - name: Terapkan sysctl hardening
+      ansible.posix.sysctl:
+        name: "{{ item.key }}"
+        value: "{{ item.value }}"
+        sysctl_file: /etc/sysctl.d/99-hardening.conf
+        sysctl_set: true
+        state: present
+        reload: true
+      loop:
+        - {key: net.ipv4.tcp_syncookies, value: "1"}
+        - {key: net.ipv4.conf.all.accept_redirects, value: "0"}
+      tags:
+        - hardening
+
+  handlers:
+    - name: Restart node_exporter
+      ansible.builtin.systemd:
+        name: prometheus-node-exporter
+        state: restarted

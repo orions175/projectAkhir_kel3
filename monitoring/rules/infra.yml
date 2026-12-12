@@ -1,0 +1,72 @@
+groups:
+  - name: infrastructure_alerts
+    rules:
+      - alert: InstanceDown
+        expr: up == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Instance {{ $labels.instance }} DOWN"
+          description: "Target tidak dapat diakses selama 2 menit."
+
+      - alert: DiskUsageHigh
+        expr: |
+          (
+            1 -
+            node_filesystem_avail_bytes{fstype!~"tmpfs|overlay|squashfs"}
+            /
+            node_filesystem_size_bytes{fstype!~"tmpfs|overlay|squashfs"}
+          ) * 100 > 80
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Penggunaan disk tinggi"
+          description: "Disk {{ $labels.instance }} pada {{ $labels.mountpoint }} melebihi 80%."
+
+      - alert: CPUHigh
+        expr: |
+          100 - (
+            avg by (instance, hostname) (
+              rate(node_cpu_seconds_total{mode="idle"}[5m])
+            ) * 100
+          ) > 90
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Penggunaan CPU tinggi"
+          description: "CPU {{ $labels.instance }} melebihi 90% selama 10 menit."
+
+      - alert: MemoryHigh
+        expr: |
+          (
+            1 -
+            node_memory_MemAvailable_bytes
+            /
+            node_memory_MemTotal_bytes
+          ) * 100 > 90
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Penggunaan RAM tinggi"
+          description: "RAM {{ $labels.instance }} melebihi 90%."
+
+      - alert: ServiceFailed
+        expr: node_systemd_unit_state{state="failed"} == 1
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Systemd service gagal"
+          description: "Service {{ $labels.name }} gagal pada {{ $labels.instance }}."
+
+      - alert: BackupStale
+        expr: time() - backup_last_success_timestamp_seconds > 26 * 3600
+        labels:
+          severity: critical
+        annotations:
+          summary: "Backup tidak diperbarui"
+          description: "Backup pada {{ $labels.instance }} lebih dari 26 jam."

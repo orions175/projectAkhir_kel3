@@ -1,0 +1,93 @@
+=== A6 LIVE SYNTHETIC ALERT TEST ===
+2026-12-11T21:05:09+07:00
+=== PROMETHEUS ALERTS ===
+{
+    "status": "success",
+    "data": {
+        "alerts": [
+            {
+                "labels": {
+                    "alertname": "BackupMetricMissing",
+                    "environment": "test",
+                    "hostname": "a6-synthetic-test",
+                    "instance": "127.0.0.1:19100",
+                    "job": "node",
+                    "severity": "warning"
+                },
+                "annotations": {
+                    "description": "Server 127.0.0.1:19100 UP tetapi metrik backup tidak tersedia selama 5 menit.",
+                    "summary": "Metrik backup tidak tersedia"
+                },
+                "state": "pending",
+                "activeAt": "2026-12-11T14:02:17.175031069Z",
+                "value": "1e+00"
+            },
+            {
+                "labels": {
+                    "alertname": "DiskUsageHigh",
+                    "device": "synthetic",
+                    "environment": "test",
+                    "fstype": "ext4",
+                    "hostname": "a6-synthetic-test",
+                    "instance": "127.0.0.1:19100",
+                    "job": "node",
+                    "mountpoint": "/test",
+                    "severity": "warning"
+                },
+                "annotations": {
+                    "description": "Disk 127.0.0.1:19100 pada /test melebihi 80%.",
+                    "summary": "Penggunaan disk tinggi"
+                },
+                "state": "pending",
+                "activeAt": "2026-12-11T14:02:18.021300419Z",
+                "value": "8.5e+01"
+            },
+            {
+                "labels": {
+                    "alertname": "CPUHigh",
+                    "hostname": "a6-synthetic-test",
+                    "instance": "127.0.0.1:19100",
+                    "severity": "warning"
+                },
+                "annotations": {
+                    "description": "CPU 127.0.0.1:19100 melebihi 90% selama 10 menit.",
+                    "summary": "Penggunaan CPU tinggi"
+                },
+                "state": "pending",
+                "activeAt": "2026-12-11T14:02:33.021300419Z",
+                "value": "9.7293157228278e+01"
+            },
+            {
+                "labels": {
+                    "alertname": "MemoryHigh",
+                    "environment": "test",
+                    "hostname": "a6-synthetic-test",
+                    "instance": "127.0.0.1:19100",
+                    "job": "node",
+                    "severity": "warning"
+                },
+                "annotations": {
+                    "description": "RAM 127.0.0.1:19100 melebihi 90%.",
+                    "summary": "Penggunaan RAM tinggi"
+                },
+                "state": "pending",
+                "activeAt": "2026-12-11T14:02:18.021300419Z",
+                "value": "9.5e+01"
+            }
+        ]
+    }
+}
+=== ALERTMANAGER ALERTS ===
+Alertname  Starts At  Summary  State
+=== SYNTHETIC METRICS ===
+# TYPE node_cpu_seconds_total counter
+node_cpu_seconds_total{cpu="0",mode="idle"} 17.174199056600084
+node_cpu_seconds_total{cpu="1",mode="idle"} 17.174199056600084
+# TYPE node_memory_MemTotal_bytes gauge
+node_memory_MemTotal_bytes 1000000000
+# TYPE node_memory_MemAvailable_bytes gauge
+node_memory_MemAvailable_bytes 50000000
+# TYPE node_filesystem_size_bytes gauge
+node_filesystem_size_bytes{device="synthetic",mountpoint="/test",fstype="ext4"} 1000000000
+# TYPE node_filesystem_avail_bytes gauge
+node_filesystem_avail_bytes{device="synthetic",mountpoint="/test",fstype="ext4"} 150000000

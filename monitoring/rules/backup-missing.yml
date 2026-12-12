@@ -1,0 +1,14 @@
+groups:
+  - name: backup_monitoring_alerts
+    rules:
+      - alert: BackupMetricMissing
+        expr: |
+          (up{job="node"} == 1)
+          unless on(instance, job)
+          backup_last_success_timestamp_seconds
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Metrik backup tidak tersedia"
+          description: "Server {{ $labels.instance }} UP tetapi metrik backup tidak tersedia selama 5 menit."
