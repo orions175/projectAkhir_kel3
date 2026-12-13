@@ -1,0 +1,5 @@
+{% extends 'base.html' %}
+{% block title %}Masuk{% endblock %}
+{% block content %}
+<section class="shell auth-layout"><div class="auth-intro"><span class="eyebrow"><span></span> PORTAL AKADEMIK</span><h1>Satu akun.<br>Satu ruang akademik.</h1><p>Masuk untuk mengakses informasi sesuai hak akses. Gunakan akun website yang diberikan pengelola, bukan akun PostgreSQL.</p><img src="{{ url_for('static',filename='campus.svg') }}" alt=""></div><div class="panel auth-panel"><span class="icon-bubble blue">{{ icon('shield') }}</span><h2>Masuk ke PAKSI</h2><p>Mahasiswa dan administrator</p><form method="post" class="paksi-form"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><label>Username<input required name="username" autocomplete="username" maxlength="64" autocapitalize="none"></label><label>Password<input required type="password" name="password" autocomplete="current-password" maxlength="128"></label><button class="btn btn-primary" type="submit">Masuk {{ icon('arrow') }}</button></form><p class="auth-note">Belum punya akun? Hubungi pengelola PAKSI.</p></div></section>
+{% endblock %}

@@ -1,0 +1,4 @@
+{% extends 'admin/base.html' %}
+{% block admin_content %}
+<div class="admin-heading"><h1>{{ 'Edit' if editing else 'Tambah' }} {{ title }}</h1><p>Pastikan data sesuai ketentuan akademik.</p></div><section class="panel admin-panel"><form method="post" class="paksi-form"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% for name,label,length in fields %}<label>{{ label }}<input name="{{ name }}" required maxlength="{{ length }}" value="{{ row.get(name,'') }}" {% if name=='angkatan' %}type="number" min="2000" max="2100"{% elif name=='sks' %}type="number" min="1" max="6"{% else %}type="text"{% endif %}>{% if name=='semester' %}<small>Contoh: 2026-1</small>{% endif %}</label>{% endfor %}<div class="admin-actions"><button type="submit" class="btn btn-primary">Simpan</button><a class="admin-link" href="{{ url_for('admin.directory',section=section) }}">Batal</a></div></form></section>
+{% endblock %}

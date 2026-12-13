@@ -1,0 +1,5 @@
+{% extends 'base.html' %}
+{% block title %}Profil saya{% endblock %}
+{% block content %}
+<section class="shell profile-layout"><div class="panel admin-panel"><span class="icon-bubble blue">{{ icon('users') }}</span><h1>Profil saya</h1><p>Informasi akademik pribadi</p><dl class="profile-data"><dt>Nama</dt><dd>{{ student.nama }}</dd><dt>NIM</dt><dd>{{ student.nim }}</dd><dt>Program studi</dt><dd>{{ student.prodi }}</dd><dt>Angkatan</dt><dd>{{ student.angkatan }}</dd></dl><a class="btn btn-primary" href="/krs">Lihat KRS saya {{ icon('arrow') }}</a></div></section>
+{% endblock %}
